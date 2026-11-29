@@ -57,7 +57,8 @@ class JobSearchView(ListAPIView):
     """Public job search.
 
     Query params: q, location ("remoto" = remote jobs), work_arrangement*, seniority*, category*,
-    employment_type*, posted_within (days), company, scope (all | recommended | saved — candidates),
+    employment_type*, posted_within (days), salary_min/salary_max (overlapping range, BRL/month),
+    company, scope (all | recommended | saved — candidates),
     sort (recent | match | salary). The response adds `facets.work_arrangement` counts, computed
     with every filter except the work-arrangement one (one extra grouped query).
     """
@@ -92,6 +93,13 @@ class JobSearchView(ListAPIView):
             qs = qs.filter(published_at__gte=timezone.now() - timedelta(days=int(days)))
         if p.get("company"):
             qs = qs.filter(company_id=p.get("company"))
+        # Salary range: keep jobs whose advertised range overlaps [salary_min, salary_max].
+        # Jobs without a salary are excluded only while a salary filter is active.
+        low, high = p.get("salary_min", ""), p.get("salary_max", "")
+        if low.isdigit():
+            qs = qs.filter(Q(salary_max__gte=int(low)) | Q(salary_max__isnull=True, salary_min__gte=int(low)))
+        if high.isdigit():
+            qs = qs.filter(Q(salary_min__lte=int(high)) | Q(salary_min__isnull=True, salary_max__lte=int(high)))
         profile = _candidate(self.request)
         scope = p.get("scope")
         if profile and scope == "saved":

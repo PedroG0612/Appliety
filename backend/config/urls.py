@@ -91,6 +91,7 @@ api = [
     path("notifications/", notifications.NotificationListView.as_view()),
     path("notifications/unread-count/", notifications.unread_count),
     path("notifications/read-all/", notifications.mark_all_read),
+    path("notifications/preferences/", notifications.preferences),
     path("notifications/<int:pk>/read/", notifications.mark_read),
     # reports + admin
     path("reports/", mod.create_report),

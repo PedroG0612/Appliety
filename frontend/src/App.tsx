@@ -91,20 +91,28 @@ export default function App() {
           <Route path="vagas" element={<JobSearchPage />} />
         </Route>
 
+        {/* Pages that draw their own full-width sections under the shared header. */}
+        <Route element={<RequireAuth />}>
+          <Route element={<AppLayout fullBleed />}>
+            <Route path="mensagens" element={<MessagesPage />} />
+            <Route path="mensagens/:id" element={<MessagesPage />} />
+            <Route path="notificacoes" element={<NotificationsPage />} />
+            <Route element={<RequireAuth roles={['CANDIDATE']} />}>
+              <Route path="candidaturas" element={<MyApplicationsPage />} />
+              <Route path="conexoes" element={<ConnectionsPage />} />
+            </Route>
+          </Route>
+        </Route>
+
         <Route element={<RequireAuth />}>
           <Route element={<AppLayout />}>
             <Route path="feed" element={<FeedPage />} />
             <Route path="publicacoes/:id" element={<PostPage />} />
             <Route path="perfil/:id" element={<CandidateProfilePage />} />
             <Route path="empresas/:id" element={<CompanyProfilePage />} />
-            <Route path="mensagens" element={<MessagesPage />} />
-            <Route path="mensagens/:id" element={<MessagesPage />} />
-            <Route path="notificacoes" element={<NotificationsPage />} />
             <Route path="configuracoes" element={<SettingsPage />} />
             <Route element={<RequireAuth roles={['CANDIDATE']} />}>
               <Route path="vagas/salvas" element={<SavedJobsPage />} />
-              <Route path="candidaturas" element={<MyApplicationsPage />} />
-              <Route path="conexoes" element={<ConnectionsPage />} />
             </Route>
             <Route element={<RequireAuth roles={['COMPANY']} />}>
               <Route path="empresa/verificacao" element={<CompanyVerificationPage />} />

@@ -355,4 +355,11 @@ export interface AppNotification {
   is_read: boolean
   created_at: string
   actor_name: string | null
+  actor: Author | null
+  category: NotificationCategory | 'other'
+}
+export type NotificationCategory = 'applications' | 'connections' | 'messages' | 'social' | 'recommendations'
+export type NotificationPreferences = Record<NotificationCategory, boolean>
+export interface NotificationPage extends Paginated<AppNotification> {
+  counts: Record<NotificationCategory | 'all' | 'unread', number>
 }

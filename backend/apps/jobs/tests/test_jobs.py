@@ -66,6 +66,18 @@ def test_search_and_filters(make_company, client_for, api):
     assert api.get("/api/jobs/", {"posted_within": "1"}).data["count"] == 2
 
 
+def test_salary_range_filter(make_company, client_for, api):
+    client = client_for(make_company())
+    _create(client, publish=True, title="Faixa baixa", salary_min=2000, salary_max=3000)
+    _create(client, publish=True, title="Faixa alta", salary_min=8000, salary_max=12000)
+    _create(client, publish=True, title="Sem salário")
+    titles = lambda **p: sorted(j["title"] for j in api.get("/api/jobs/", p).data["results"])  # noqa: E731
+    assert titles() == ["Faixa alta", "Faixa baixa", "Sem salário"]
+    assert titles(salary_min=5000) == ["Faixa alta"]
+    assert titles(salary_max=2500) == ["Faixa baixa"]
+    assert titles(salary_min=2500, salary_max=9000) == ["Faixa alta", "Faixa baixa"]  # overlapping ranges
+
+
 def test_apply_and_duplicate_prevention(make_company, make_candidate, client_for):
     company = make_company()
     jid = _create(client_for(company), publish=True).data["id"]

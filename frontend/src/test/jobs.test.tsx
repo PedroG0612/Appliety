@@ -35,7 +35,9 @@ describe('job search', () => {
       },
     })
     renderApp(<JobSearchPage />, { route: '/vagas?vaga=7', path: '/vagas' })
-    expect(await screen.findByText('1 vaga encontrada')).toBeInTheDocument()
+    // once the session loads, a candidate lands on the recommended scope
+    expect(await screen.findByRole('heading', { name: 'Vagas recomendadas' })).toBeInTheDocument()
+    expect(await screen.findByText('Mostrando 1 de 1 vaga')).toBeInTheDocument()
     expect(screen.getByText('Construa interfaces modernas.')).toBeInTheDocument()
     expect(screen.getAllByText('React').length).toBeGreaterThan(0)
     // ?vaga=7 opens the job detail dialog

@@ -1,6 +1,7 @@
 """Django settings for Appliety. All configuration comes from backend/.env."""
 from __future__ import annotations
 
+import sys
 from datetime import timedelta
 
 import dj_database_url
@@ -69,6 +70,11 @@ DATABASES = {
     )
 }
 DATABASES["default"].setdefault("OPTIONS", {})["sslmode"] = env.get("DATABASE_SSLMODE")
+# The development server handles every request in a new thread, so persistent connections
+# would be left open by finished threads until the Supabase session pooler runs out of
+# clients (EMAXCONNSESSION). Close them at the end of each request under runserver.
+if len(sys.argv) > 1 and sys.argv[1] == "runserver":
+    DATABASES["default"]["CONN_MAX_AGE"] = 0
 DATABASES["default"]["TEST"] = {"NAME": "appliety_test"}
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 

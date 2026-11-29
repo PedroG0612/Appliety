@@ -27,3 +27,32 @@ class Notification(models.Model):
     class Meta:
         ordering = ["-created_at", "-id"]
         indexes = [models.Index(fields=["recipient", "read_at"]), models.Index(fields=["recipient", "-created_at"])]
+
+
+# Notification types grouped into the categories the user can see and mute.
+CATEGORY_TYPES: dict[str, set[str]] = {
+    "applications": {Notification.Type.APPLICATION_RECEIVED, Notification.Type.APPLICATION_STATUS},
+    "connections": {Notification.Type.CONNECTION_REQUEST, Notification.Type.CONNECTION_ACCEPTED},
+    "messages": {Notification.Type.MESSAGE},
+    "social": {Notification.Type.POST_LIKE, Notification.Type.POST_COMMENT},
+    "recommendations": {Notification.Type.RECOMMENDATION},
+}
+TYPE_CATEGORY = {t: cat for cat, types in CATEGORY_TYPES.items() for t in types}
+# Verification and moderation notices are account-critical and can never be muted.
+MUTABLE_CATEGORIES = tuple(CATEGORY_TYPES)
+
+
+class NotificationPreference(models.Model):
+    """Which in-app notification categories a user wants to receive (all on by default)."""
+
+    user = models.OneToOneField(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="notification_preference")
+    applications = models.BooleanField(default=True)
+    connections = models.BooleanField(default=True)
+    messages = models.BooleanField(default=True)
+    social = models.BooleanField(default=True)
+    recommendations = models.BooleanField(default=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    def allows(self, type_: str) -> bool:
+        category = TYPE_CATEGORY.get(type_)
+        return True if category is None else getattr(self, category)

@@ -107,61 +107,113 @@ class LogoStyle:
     accent: str = "#ffd28a"
 
 
+def _diagonal_gradient(size: int, top: str, bottom: str) -> Image.Image:
+    a, b = _hex(top), _hex(bottom)
+    small = Image.new("RGB", (64, 64))
+    px = small.load()
+    for y in range(64):
+        for x in range(64):
+            t = (x * 0.35 + y * 0.65) / 63
+            px[x, y] = tuple(round(a[i] + (b[i] - a[i]) * t) for i in range(3))
+    return small.resize((size, size), Image.BICUBIC)
+
+
+def _with_shadow(base: Image.Image, layer: Image.Image, u: float, offset: int = 10, blur: int = 14, opacity: int = 70) -> None:
+    """Composite ``layer`` (RGBA) over ``base`` with a soft drop shadow."""
+    alpha = layer.split()[3]
+    shadow = Image.new("RGBA", layer.size, (0, 0, 0, 0))
+    shadow.putalpha(alpha.point(lambda v: v * opacity // 255))
+    shadow = shadow.filter(ImageFilter.GaussianBlur(blur * u))
+    base.alpha_composite(shadow, (0, int(offset * u)))
+    base.alpha_composite(layer)
+
+
 def render_logo(style: LogoStyle) -> bytes:
-    """Flat illustrated company mark on a rounded gradient tile (480 × 480 WebP)."""
+    """Illustrated company mark on a rounded gradient tile, with depth (480 × 480 WebP)."""
     s = SIZE * SCALE
     u = s / 480
-    tile = _gradient(s, style.bg_top, style.bg_bottom)
-    mask = Image.new("L", (s, s), 0)
-    ImageDraw.Draw(mask).rounded_rectangle([0, 0, s - 1, s - 1], radius=96 * u, fill=255)
-    img = Image.new("RGB", (s, s), "#ffffff")
-    img.paste(tile, (0, 0), mask)
-    d = ImageDraw.Draw(img)
 
     def box(x0, y0, x1, y1):
         return [x0 * u, y0 * u, x1 * u, y1 * u]
 
+    def pts(*xy):
+        return [(x * u, y * u) for x, y in xy]
+
+    tile = _diagonal_gradient(s, style.bg_top, style.bg_bottom).convert("RGBA")
+    # soft light in the top-left corner and a subtle ring for depth
+    glow = Image.new("RGBA", (s, s), (0, 0, 0, 0))
+    ImageDraw.Draw(glow).ellipse(box(-160, -200, 300, 240), fill=(255, 255, 255, 70))
+    tile.alpha_composite(glow.filter(ImageFilter.GaussianBlur(60 * u)))
+    ring = Image.new("RGBA", (s, s), (0, 0, 0, 0))
+    ImageDraw.Draw(ring).ellipse(box(250, 250, 640, 640), outline=(255, 255, 255, 34), width=int(26 * u))
+    tile.alpha_composite(ring)
+
+    mark = Image.new("RGBA", (s, s), (0, 0, 0, 0))
+    d = ImageDraw.Draw(mark)
+    fg = style.fg
+    soft = (*_hex(style.fg), 150)
+    dark = style.bg_bottom
+
     if style.mark == "cloud":
-        for x0, y0, x1, y1 in [(96, 210, 236, 350), (170, 140, 330, 300), (270, 200, 390, 320)]:
-            d.ellipse(box(x0, y0, x1, y1), fill=style.fg)
-        d.rounded_rectangle(box(110, 270, 380, 350), radius=40 * u, fill=style.fg)
-        # small "upload" arrow in the brand colour
-        d.polygon([(240 * u, 205 * u), (205 * u, 250 * u), (275 * u, 250 * u)], fill=style.bg_bottom)
-        d.rounded_rectangle(box(229, 240, 251, 305), radius=8 * u, fill=style.bg_bottom)
+        # back cloud (translucent) + front cloud + upload arrow
+        for x0, y0, x1, y1 in [(220, 120, 340, 240), (290, 160, 390, 260)]:
+            d.ellipse(box(x0, y0, x1, y1), fill=soft)
+        d.rounded_rectangle(box(230, 200, 395, 262), radius=31 * u, fill=soft)
+        for x0, y0, x1, y1 in [(88, 210, 228, 350), (158, 146, 318, 306), (262, 206, 386, 330)]:
+            d.ellipse(box(x0, y0, x1, y1), fill=fg)
+        d.rounded_rectangle(box(100, 268, 380, 350), radius=41 * u, fill=fg)
+        d.polygon(pts((238, 200), (196, 252), (280, 252)), fill=dark)
+        d.rounded_rectangle(box(225, 240, 251, 318), radius=10 * u, fill=dark)
     elif style.mark == "chart":
-        for i, h in enumerate([90, 150, 120, 210]):
-            x = 112 + i * 68
-            d.rounded_rectangle(box(x, 360 - h, x + 50, 360), radius=14 * u, fill=style.fg)
-        d.line([(120 * u, 230 * u), (200 * u, 175 * u), (265 * u, 205 * u), (370 * u, 115 * u)], fill=style.accent, width=int(16 * u), joint="curve")
-        d.ellipse(box(354, 99, 386, 131), fill=style.accent)
+        heights = [96, 150, 124, 214]
+        for i, h in enumerate(heights):
+            x = 104 + i * 72
+            d.rounded_rectangle(box(x, 372 - h, x + 52, 372), radius=16 * u, fill=fg if i == 3 else soft)
+        d.line(pts((112, 250), (186, 190), (256, 222), (360, 120)), fill=style.accent, width=int(18 * u), joint="curve")
+        for x, y in [(112, 250), (186, 190), (256, 222)]:
+            d.ellipse(box(x - 14, y - 14, x + 14, y + 14), fill=style.accent)
+        d.polygon(pts((388, 92), (330, 104), (376, 150)), fill=style.accent)  # arrow head
     elif style.mark == "pixel":
         heart = ["0110110", "1111111", "1111111", "0111110", "0011100", "0001000"]
         for r, row in enumerate(heart):
             for c, on in enumerate(row):
                 if on == "1":
-                    x, y = 82 + c * 46, 100 + r * 46
-                    colour = style.accent if (r, c) in ((1, 1), (1, 2), (2, 1)) else style.fg
-                    d.rounded_rectangle(box(x, y, x + 40, y + 40), radius=9 * u, fill=colour)
+                    x, y = 80 + c * 46, 104 + r * 46
+                    colour = style.accent if (r, c) in ((1, 1), (1, 2), (2, 1)) else (fg if c >= 3 or r >= 3 else soft)
+                    d.rounded_rectangle(box(x, y, x + 41, y + 41), radius=10 * u, fill=colour)
+        d.rounded_rectangle(box(356, 72, 384, 100), radius=7 * u, fill=fg)  # sparkle pixel
+        d.rounded_rectangle(box(392, 112, 410, 130), radius=5 * u, fill=soft)
     elif style.mark == "route":
-        pts = [(130, 340), (200, 300), (260, 330), (330, 250), (350, 170)]
-        d.line([(x * u, y * u) for x, y in pts], fill=style.fg, width=int(18 * u), joint="curve")
-        for x, y, r in [(130, 340, 26), (260, 330, 18)]:
-            d.ellipse(box(x - r, y - r, x + r, y + r), fill=style.fg)
+        route = [(118, 352), (176, 318), (232, 336), (290, 296), (318, 246)]
+        for i in range(len(route) - 1):  # dashed route
+            (x0, y0), (x1, y1) = route[i], route[i + 1]
+            for t0 in (0.0, 0.5):
+                t1 = t0 + 0.32
+                d.line(pts((x0 + (x1 - x0) * t0, y0 + (y1 - y0) * t0), (x0 + (x1 - x0) * t1, y0 + (y1 - y0) * t1)), fill=fg, width=int(16 * u))
+        d.ellipse(box(94, 328, 142, 376), fill=fg)
+        d.ellipse(box(108, 342, 128, 362), fill=dark)
         # destination pin
-        d.ellipse(box(300, 92, 400, 192), fill=style.accent)
-        d.polygon([(312 * u, 165 * u), (388 * u, 165 * u), (350 * u, 235 * u)], fill=style.accent)
-        d.ellipse(box(330, 122, 370, 162), fill=style.bg_bottom)
+        d.ellipse(box(262, 84, 392, 214), fill=style.accent)
+        d.polygon(pts((274, 172), (380, 172), (327, 262)), fill=style.accent)
+        d.ellipse(box(300, 122, 354, 176), fill=dark)
 
-    img = img.filter(ImageFilter.SMOOTH).resize((SIZE, SIZE), Image.LANCZOS)
+    base = Image.new("RGBA", (s, s), (0, 0, 0, 0))
+    base.alpha_composite(tile)
+    _with_shadow(base, mark, u)
+    mask = Image.new("L", (s, s), 0)
+    ImageDraw.Draw(mask).rounded_rectangle([0, 0, s - 1, s - 1], radius=104 * u, fill=255)
+    out = Image.new("RGB", (s, s), "#ffffff")
+    out.paste(base.convert("RGB"), (0, 0), mask)
+    out = out.resize((SIZE, SIZE), Image.LANCZOS)
     buf = io.BytesIO()
-    img.save(buf, format="WEBP", quality=90)
+    out.save(buf, format="WEBP", quality=92)
     return buf.getvalue()
 
 
 # One mark per demo company (keyed by the company e-mail's local part + domain label).
 DEMO_LOGO_STYLES: dict[str, LogoStyle] = {
-    "nuvemazul": LogoStyle("#6f9cff", "#0052dc", "cloud"),
-    "dataviva": LogoStyle("#4fc08d", "#0f8a4f", "chart", accent="#ffe08a"),
-    "pixel": LogoStyle("#ffb26b", "#d9480f", "pixel", accent="#071a42"),
-    "rotacerta": LogoStyle("#ff8a8a", "#c62828", "route", accent="#ffd28a"),
+    "nuvemazul": LogoStyle("#5b8cff", "#0a3fb8", "cloud"),
+    "dataviva": LogoStyle("#3ccf9a", "#0b6b45", "chart", accent="#ffe08a"),
+    "pixel": LogoStyle("#ffb35c", "#e0457b", "pixel", accent="#ffd3e2"),
+    "rotacerta": LogoStyle("#ff7a6b", "#a3162c", "route", accent="#ffd28a"),
 }
