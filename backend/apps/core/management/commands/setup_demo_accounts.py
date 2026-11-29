@@ -16,10 +16,10 @@ from django.conf import settings
 from django.core.management.base import BaseCommand, CommandError
 from django.db import transaction
 from django.utils import timezone
-from PIL import Image, ImageDraw, ImageFont
 
 from apps.accounts.models import User
 from apps.companies.models import CompanyProfile, CompanyVerification, VerificationDocument, VerificationReview, VerificationStatus
+from apps.core.demo_avatars import DEMO_AVATAR_STYLES, DEMO_LOGO_STYLES, render_avatar, render_logo
 from apps.core.skills import resolve_skill
 from apps.core.storage import get_storage
 from apps.jobs import services as job_services
@@ -139,25 +139,25 @@ COMPANIES = [
     {
         "email": f"rh@nuvemazul.{DOMAIN}", "name": "Nuvem Azul Tecnologia (Demo)", "legal_name": "Nuvem Azul Tecnologia Ltda (fictícia)",
         "cnpj": "73581924000150", "representative": "Marina Costa", "role": "Head de Pessoas", "industry": "Tecnologia", "size": "51-200",
-        "city": "São Paulo", "state": "SP", "color": (0, 82, 220), "status": VerificationStatus.APPROVED,
+        "city": "São Paulo", "state": "SP", "status": VerificationStatus.APPROVED,
         "description": "Empresa FICTÍCIA de demonstração. Desenvolve plataformas web e mobile para o varejo, com times remotos em todo o Brasil.",
     },
     {
         "email": f"talentos@dataviva.{DOMAIN}", "name": "DataViva Analytics (Demo)", "legal_name": "DataViva Analytics S.A. (fictícia)",
         "cnpj": "41297635000108", "representative": "Rafael Nunes", "role": "Diretor de Dados", "industry": "Dados e consultoria", "size": "11-50",
-        "city": "Curitiba", "state": "PR", "color": (15, 138, 79), "status": VerificationStatus.APPROVED,
+        "city": "Curitiba", "state": "PR", "status": VerificationStatus.APPROVED,
         "description": "Empresa FICTÍCIA de demonstração. Consultoria de dados e inteligência de negócios.",
     },
     {
         "email": f"contato@pixel.{DOMAIN}", "name": "Estúdio Pixel Design (Demo)", "legal_name": "Estúdio Pixel Design Ltda (fictícia)",
         "cnpj": "58216470000117", "representative": "Juliana Prado", "role": "Sócia", "industry": "Design", "size": "1-10",
-        "city": "Rio de Janeiro", "state": "RJ", "color": (178, 106, 0), "status": VerificationStatus.IN_REVIEW,
+        "city": "Rio de Janeiro", "state": "RJ", "status": VerificationStatus.IN_REVIEW,
         "description": "Empresa FICTÍCIA de demonstração. Estúdio de design de produto e experiência do usuário.",
     },
     {
         "email": f"rh@rotacerta.{DOMAIN}", "name": "Rota Certa Logística (Demo)", "legal_name": "Rota Certa Logística Ltda (fictícia)",
         "cnpj": "62734158000196", "representative": "Carlos Teixeira", "role": "Gerente de RH", "industry": "Logística", "size": "201-1000",
-        "city": "Porto Alegre", "state": "RS", "color": (198, 40, 40), "status": VerificationStatus.NEEDS_DOCUMENTS,
+        "city": "Porto Alegre", "state": "RS", "status": VerificationStatus.NEEDS_DOCUMENTS,
         "description": "Empresa FICTÍCIA de demonstração. Operações logísticas e transporte na região Sul.",
     },
 ]
@@ -256,6 +256,7 @@ class Command(BaseCommand):
     def _candidate(self, data):
         user, created = self._user(data["email"], User.Role.CANDIDATE, settings.DEMO_USER_PASSWORD)
         profile, _ = CandidateProfile.objects.get_or_create(user=user, defaults={"full_name": data["full_name"]})
+        self._avatar(profile, data["email"].split("@")[0])
         if not created and profile.skills.exists():
             return profile
         for key, value in {
@@ -282,20 +283,30 @@ class Command(BaseCommand):
             Language.objects.get_or_create(profile=profile, name=name, defaults={"proficiency": prof})
         return profile
 
+    def _avatar(self, profile, key: str) -> None:
+        """Illustrated (non-photographic) profile picture; never replaces one the user uploaded."""
+        style = DEMO_AVATAR_STYLES.get(key)
+        if style is None or profile.avatar_path:
+            return
+        path = f"avatar/{profile.user_id}/demo-avatar.webp"
+        self.storage.upload(settings.SUPABASE_BUCKET_PUBLIC, path, render_avatar(style), "image/webp")
+        # .update() skips the post_save signal: a picture does not change compatibility scores.
+        CandidateProfile.objects.filter(pk=profile.pk).update(avatar_path=path)
+        profile.avatar_path = path
+
     # -- companies + verification --------------------------------------------------------
-    def _logo(self, name: str, color) -> bytes:
-        img = Image.new("RGB", (480, 480), color)
-        draw = ImageDraw.Draw(img)
-        initials = "".join(w[0] for w in name.split()[:2]).upper()
-        try:
-            font = ImageFont.truetype("arialbd.ttf", 200)
-        except OSError:
-            font = ImageFont.load_default(size=200)
-        box = draw.textbbox((0, 0), initials, font=font)
-        draw.text(((480 - box[2] - box[0]) / 2, (480 - box[3] - box[1]) / 2), initials, fill="white", font=font)
-        buf = io.BytesIO()
-        img.save(buf, format="WEBP", quality=90)
-        return buf.getvalue()
+    def _logo(self, company, email: str) -> None:
+        """Illustrated demo logo. Replaces only an empty logo or the earlier generated
+        initials logo (``demo-logo.webp``) — never a logo uploaded through the app."""
+        style = DEMO_LOGO_STYLES.get(email.split("@")[1].split(".")[0])
+        old = f"logo/{company.user_id}/demo-logo.webp"
+        path = f"logo/{company.user_id}/demo-logo-v2.webp"
+        if style is None or company.logo_path not in ("", old):
+            return
+        self.storage.upload(settings.SUPABASE_BUCKET_PUBLIC, path, render_logo(style), "image/webp")
+        CompanyProfile.objects.filter(pk=company.pk).update(logo_path=path)
+        company.logo_path = path
+        self.storage.delete(settings.SUPABASE_BUCKET_PUBLIC, old)
 
     def _placeholder_pdf(self, company_name: str) -> bytes:
         from reportlab.lib.pagesizes import A4
@@ -321,11 +332,7 @@ class Command(BaseCommand):
             "size": data["size"], "city": data["city"], "state": data["state"], "description": data["description"],
             "contact_email": data["email"], "is_demo": True,
         })
-        if not company.logo_path:
-            path = f"logo/{user.id}/demo-logo.webp"
-            self.storage.upload(settings.SUPABASE_BUCKET_PUBLIC, path, self._logo(data["name"], data["color"]), "image/webp")
-            company.logo_path = path
-            company.save(update_fields=["logo_path"])
+        self._logo(company, data["email"])
         verification, v_created = CompanyVerification.objects.get_or_create(company=company)
         if v_created or not verification.reviews.exists():
             verification.api_status = "NOT_RUN"
