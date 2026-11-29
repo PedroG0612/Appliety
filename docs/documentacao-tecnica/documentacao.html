@@ -17,14 +17,16 @@
   code { background: var(--soft); padding: 1px 4px; border-radius: 4px; }
   pre { background: #0f182b; color: #e8edf8; padding: 10px 12px; border-radius: 8px; white-space: pre-wrap; break-inside: avoid; }
   pre code { background: none; padding: 0; color: inherit; }
+  pre.diagram { white-space: pre; font-size: 5.7pt; line-height: 1.35; break-inside: auto; overflow: hidden; }
+  pre.tree { white-space: pre; font-size: 8pt; break-inside: auto; }
   table { width: 100%; border-collapse: collapse; margin: 8px 0 12px; font-size: 9.5pt; break-inside: auto; }
-  th, td { border: 1px solid var(--line); padding: 5px 7px; text-align: left; vertical-align: top; }
+  th, td { border: 1px solid var(--line); padding: 5px 7px; text-align: left; vertical-align: top; overflow-wrap: anywhere; }
   th { background: var(--soft); color: var(--ink); }
   tr { break-inside: avoid; }
   ul, ol { margin: 6px 0; padding-left: 20px; }
   li { margin: 2px 0; }
   .muted { color: var(--muted); }
-  .cover { height: 245mm; display: flex; flex-direction: column; justify-content: space-between; break-after: page; }
+  .cover { height: 232mm; display: flex; flex-direction: column; justify-content: space-between; break-after: page; }
   .cover .brand { font-family: "Poppins", "Segoe UI", sans-serif; font-size: 40pt; font-weight: 700; color: var(--brand); letter-spacing: -1px; }
   .cover .band { background: var(--brand); color: #fff; border-radius: 14px; padding: 22px 26px; }
   .cover .band h1 { color: #fff; }
@@ -155,10 +157,14 @@ da plataforma.</p>
 <p>O <strong>Django é o único backend</strong>: autenticação, permissões, regras de negócio, acesso ao banco e autorização de
 arquivos. O React conversa apenas com a API REST do Django (sessão em cookie HttpOnly + token CSRF); ele nunca acessa o
 PostgreSQL diretamente nem usa o cliente JavaScript do Supabase.</p>
-<pre><code>Navegador (React + TypeScript)  ──HTTPS/JSON, sessão + CSRF──▶  Django + DRF  ──ORM──▶  PostgreSQL + pgvector (Supabase)
-                                                                     └──REST (chave secreta só no servidor)──▶  Supabase Storage
-                                                                     └──HTTPS──▶  BrasilAPI (CNPJ)</code></pre>
-<pre><code>Appliety/
+<pre class="diagram" style="font-size:8.5pt"><code>Navegador — React + TypeScript (SPA)
+   │  HTTPS/JSON · sessão em cookie HttpOnly + token CSRF
+   ▼
+Django 5.2 + Django REST Framework
+   ├── ORM ──────────────────────────────▶ PostgreSQL 17 + pgvector (Supabase)
+   ├── REST, chave secreta só no servidor ─▶ Supabase Storage (bucket público e privado)
+   └── HTTPS ────────────────────────────▶ BrasilAPI (consulta de CNPJ)</code></pre>
+<pre class="tree"><code>Appliety/
 ├── README.md                 visão geral, instalação e execução
 ├── CHANGELOG.md              histórico de versões (v1.0.0 = Code Freeze)
 ├── docs/                     documentação técnica, evidências e guias
@@ -200,23 +206,28 @@ quando há efeitos automáticos, <code>migrations/</code> e <code>tests/</code>.
 <p>O esquema é definido <strong>exclusivamente</strong> pelos <em>models</em> e migrações do Django (28 migrações, 36 modelos
 próprios, 45 tabelas no total contando as do Django). O Row Level Security fica ativo em todas as tabelas, e só o Django — com
 credenciais de servidor — acessa os dados.</p>
-<h3>Diagrama de relacionamentos (resumo)</h3>
-<pre><code>accounts_user ─1:1─ profiles_candidateprofile ─1:N─ profiles_candidateskill ─N:1─ core_skill ─1:N─ core_skillalias
-      │                     ├─1:N─ experience · education · certification · language
-      │                     ├─1:1─ matching_candidateembedding (vector 384)
-      │                     ├─1:N─ jobs_savedjob ─N:1─ jobs_job
-      │                     ├─1:N─ jobs_application ─N:1─ jobs_job ─1:N─ jobs_jobskill ─N:1─ core_skill
-      │                     │          └─1:N─ jobs_applicationstatushistory      └─1:1─ matching_jobembedding
-      │                     └─1:N─ matching_matchresult ─N:1─ jobs_job
-      ├─1:1─ companies_companyprofile ─1:N─ jobs_job
-      │            └─1:1─ companies_companyverification ─1:N─ verificationdocument · verificationreview
-      ├─1:N─ accounts_accounttoken
-      ├─1:N─ social_post ─1:N─ social_comment · social_postlike
-      ├───── social_connection (solicitante, destinatário)
-      ├───── messaging_conversationparticipant ─N:1─ messaging_conversation ─1:N─ messaging_message
-      ├─1:N─ notifications_notification ;  1:1─ notifications_notificationpreference
-      └───── moderation_report · moderation_adminactionlog
-Tabelas de apoio: companies_cnpjlookup (cache BrasilAPI) · matching_matchingconfig (pesos) · matching_matchingtask (fila)</code></pre>
+<h3>Relacionamentos</h3>
+<table style="table-layout:fixed"><tr><th style="width:30%">Tabela</th><th style="width:31%">Relaciona-se com</th><th style="width:9%">Card.</th><th style="width:30%">Significado</th></tr>
+<tr><td><code>accounts_user</code></td><td><code>profiles_candidateprofile</code></td><td>1:1</td><td>perfil do candidato</td></tr>
+<tr><td><code>accounts_user</code></td><td><code>companies_companyprofile</code></td><td>1:1</td><td>perfil da empresa</td></tr>
+<tr><td><code>accounts_user</code></td><td><code>accounts_accounttoken</code></td><td>1:N</td><td>tokens de confirmação e redefinição</td></tr>
+<tr><td><code>profiles_candidateprofile</code></td><td><code>candidateskill · experience · education · certification · language</code></td><td>1:N</td><td>seções do perfil</td></tr>
+<tr><td><code>profiles_candidateskill / jobs_jobskill</code></td><td><code>core_skill</code></td><td>N:1</td><td>habilidade normalizada (com sinônimos em core_skillalias)</td></tr>
+<tr><td><code>companies_companyprofile</code></td><td><code>jobs_job</code></td><td>1:N</td><td>vagas da empresa</td></tr>
+<tr><td><code>companies_companyprofile</code></td><td><code>companies_companyverification</code></td><td>1:1</td><td>verificação (documentos e revisões 1:N)</td></tr>
+<tr><td><code>jobs_job</code></td><td><code>jobs_jobskill</code></td><td>1:N</td><td>habilidades exigidas/desejáveis</td></tr>
+<tr><td><code>profiles_candidateprofile ↔ jobs_job</code></td><td><code>jobs_application</code></td><td>N:N</td><td>candidatura (única por par), com histórico 1:N</td></tr>
+<tr><td><code>profiles_candidateprofile ↔ jobs_job</code></td><td><code>jobs_savedjob</code></td><td>N:N</td><td>vagas salvas</td></tr>
+<tr><td><code>profiles_candidateprofile ↔ jobs_job</code></td><td><code>matching_matchresult</code></td><td>N:N</td><td>nota, cobertura e explicação do matching</td></tr>
+<tr><td><code>profiles_candidateprofile / jobs_job</code></td><td><code>matching_candidateembedding / matching_jobembedding</code></td><td>1:1</td><td>vetores semânticos (pgvector)</td></tr>
+<tr><td><code>accounts_user</code></td><td><code>social_post</code></td><td>1:N</td><td>publicações (comentários e curtidas 1:N)</td></tr>
+<tr><td><code>accounts_user ↔ accounts_user</code></td><td><code>social_connection</code></td><td>N:N</td><td>conexões (solicitante e destinatário)</td></tr>
+<tr><td><code>accounts_user ↔ messaging_conversation</code></td><td><code>messaging_conversationparticipant</code></td><td>N:N</td><td>participantes; mensagens 1:N por conversa</td></tr>
+<tr><td><code>accounts_user</code></td><td><code>notifications_notification</code></td><td>1:N</td><td>notificações</td></tr>
+<tr><td><code>accounts_user</code></td><td><code>notifications_notificationpreference</code></td><td>1:1</td><td>preferências por categoria</td></tr>
+<tr><td><code>accounts_user</code></td><td><code>moderation_report · moderation_adminactionlog</code></td><td>1:N</td><td>denúncias e auditoria do admin</td></tr>
+</table>
+<p class="muted">Tabelas de apoio: <code>companies_cnpjlookup</code> (cache da BrasilAPI), <code>matching_matchingconfig</code> (pesos) e <code>matching_matchingtask</code> (fila de recálculo).</p>
 <h3>Principais tabelas</h3>
 <table>
   <tr><th style="width:52mm">Tabela</th><th>Conteúdo</th><th style="width:52mm">Restrições relevantes</th></tr>
@@ -404,7 +415,7 @@ original em <code>docs/evidencias/telas/</code>.</p>
 <h2 class="page-break">11. Code Freeze, versão final e repositório</h2>
 <table>
   <tr><th style="width:48mm">Versão estável</th><td><strong>v1.0.0</strong> — tag anotada <code>v1.0.0</code> no Git</td></tr>
-  <tr><th>Commit do código</th><td><code>{{COMMIT}}</code> (branch <code>main</code>; a tag <code>v1.0.0</code> aponta para o commit seguinte, que só adiciona este PDF)</td></tr>
+  <tr><th>Commit do código</th><td><code>{{COMMIT}}</code> (branch <code>main</code>; a tag <code>v1.0.0</code> aponta para o commit seguinte, que adiciona este PDF)</td></tr>
   <tr><th>Repositório</th><td>https://github.com/PedroG0612/Appliety</td></tr>
   <tr><th>Data do congelamento</th><td>{{DATA}}</td></tr>
   <tr><th>Histórico de mudanças</th><td><code>CHANGELOG.md</code></td></tr>
