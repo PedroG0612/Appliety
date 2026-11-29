@@ -138,3 +138,23 @@ def test_job_list_query_count_is_bounded(make_company, make_candidate, client_fo
     with django_assert_max_num_queries(6):  # no N+1 regardless of page size
         cand_client.get("/api/jobs/")
     assert Job.objects.count() == 8
+
+
+def test_feed_scopes_facets_and_card_fields(make_company, make_candidate, client_for, api):
+    company = client_for(make_company())
+    remote = _create(company, publish=True).data["id"]
+    _create(company, publish=True, title="Analista presencial", work_arrangement="PRESENCIAL", city="Recife", state="PE",
+            skills=[{"name": "SQL"}], salary_min=3000, salary_max=9000)
+    cand = make_candidate()
+    client = client_for(cand)
+    data = client.get("/api/jobs/", {"work_arrangement": "REMOTO"}).data
+    assert data["count"] == 1
+    # facet counts ignore the work-arrangement filter itself, so every option shows its total
+    assert data["facets"]["work_arrangement"] == {"REMOTO": 1, "PRESENCIAL": 1}
+    card = data["results"][0]
+    assert card["skill_names"][0] == "React" and card["excerpt"].startswith("Construa interfaces")
+    assert api.get("/api/jobs/", {"location": "remoto"}).data["count"] == 1
+    assert api.get("/api/jobs/", {"sort": "salary"}).data["results"][0]["title"] == "Analista presencial"
+    client.post(f"/api/jobs/{remote}/save/")
+    assert [j["id"] for j in client.get("/api/jobs/", {"scope": "saved"}).data["results"]] == [remote]
+    assert client.get("/api/jobs/", {"scope": "recommended"}).data["count"] == 0  # nothing computed for an empty profile

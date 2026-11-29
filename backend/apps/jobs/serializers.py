@@ -29,13 +29,24 @@ class JobListSerializer(serializers.ModelSerializer):
     has_applied = serializers.BooleanField(read_only=True, default=False)
     match = serializers.SerializerMethodField()
     labels = serializers.SerializerMethodField()
+    excerpt = serializers.SerializerMethodField()
+    skill_names = serializers.SerializerMethodField()
 
     class Meta:
         model = Job
         fields = [
             "id", "title", "company", "city", "state", "work_arrangement", "seniority", "employment_type", "category",
             "salary_min", "salary_max", "published_at", "status", "is_saved", "has_applied", "match", "labels",
+            "excerpt", "skill_names",
         ]
+
+    def get_excerpt(self, obj):
+        text = " ".join((obj.description or "").split())
+        return text if len(text) <= 220 else text[:217].rsplit(" ", 1)[0] + "…"
+
+    def get_skill_names(self, obj):
+        # Uses the prefetched skills (essential first); callers prefetch to avoid N+1 queries.
+        return [js.skill.name for js in obj.skills.all()][:3]
 
     def get_match(self, obj):
         m = getattr(obj, "match_cache", None)

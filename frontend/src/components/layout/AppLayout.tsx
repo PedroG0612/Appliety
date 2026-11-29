@@ -195,7 +195,8 @@ function EmailBanner() {
   )
 }
 
-export function AppLayout() {
+/** `fullBleed` lets a page draw its own full-width sections (the header stays the same). */
+export function AppLayout({ fullBleed = false }: { fullBleed?: boolean }) {
   const { pathname } = useLocation()
   useEffect(() => {
     window.scrollTo(0, 0)
@@ -204,7 +205,7 @@ export function AppLayout() {
     <div className="min-h-screen bg-canvas">
       <AppHeader />
       <EmailBanner />
-      <main className="mx-auto max-w-[1280px] px-3 py-5 sm:px-6 sm:py-6">
+      <main className={fullBleed ? undefined : 'mx-auto max-w-[1280px] px-3 py-5 sm:px-6 sm:py-6'}>
         <Outlet />
       </main>
     </div>

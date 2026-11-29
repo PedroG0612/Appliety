@@ -64,7 +64,7 @@ function Home() {
 function JobsLayoutSwitch() {
   const { user, loading } = useAuth()
   if (loading) return <Loading />
-  return user ? <AppLayout /> : <PublicLayout />
+  return user ? <AppLayout fullBleed /> : <PublicLayout />
 }
 
 export default function App() {

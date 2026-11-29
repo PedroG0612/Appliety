@@ -1,6 +1,6 @@
 from datetime import timedelta
 
-from django.db.models import Count, Exists, OuterRef, Prefetch, Q, Subquery
+from django.db.models import Count, Exists, F, OuterRef, Prefetch, Q, Subquery
 from django.shortcuts import get_object_or_404
 from django.utils import timezone
 from rest_framework import status
@@ -29,7 +29,9 @@ def _candidate(request):
 
 
 def public_jobs():
-    return Job.objects.filter(status=Job.Status.PUBLISHED, company__user__is_active=True).select_related("company")
+    skills = Prefetch("skills", queryset=JobSkill.objects.select_related("skill").order_by("-is_required", "id"))
+    return (Job.objects.filter(status=Job.Status.PUBLISHED, company__user__is_active=True)
+            .select_related("company").prefetch_related(skills))
 
 
 def annotate_for_candidate(qs, profile):
@@ -52,10 +54,18 @@ def attach_matches(jobs, profile):
 
 
 class JobSearchView(ListAPIView):
+    """Public job search.
+
+    Query params: q, location ("remoto" = remote jobs), work_arrangement*, seniority*, category*,
+    employment_type*, posted_within (days), company, scope (all | recommended | saved — candidates),
+    sort (recent | match | salary). The response adds `facets.work_arrangement` counts, computed
+    with every filter except the work-arrangement one (one extra grouped query).
+    """
+
     permission_classes = [AllowAny]
     serializer_class = JobListSerializer
 
-    def get_queryset(self):
+    def _filtered(self, skip: str | None = None):
         p = self.request.query_params
         qs = public_jobs()
         q = p.get("q", "").strip()
@@ -66,13 +76,16 @@ class JobSearchView(ListAPIView):
             ).distinct()
         location = p.get("location", "").strip()
         if location:
-            place = Q(city__icontains=location) | Q(state__iexact=location)
-            if p.get("include_remote") == "1":
-                place |= Q(work_arrangement="REMOTO")
-            qs = qs.filter(place)
+            if location.lower() in ("remoto", "remota", "remote"):
+                qs = qs.filter(work_arrangement="REMOTO")
+            else:
+                place = Q(city__icontains=location) | Q(state__iexact=location)
+                if p.get("include_remote") == "1":
+                    place |= Q(work_arrangement="REMOTO")
+                qs = qs.filter(place)
         for param, field in MULTI_FILTERS.items():
             values = [v for v in p.getlist(param) if v]
-            if values:
+            if values and param != skip:
                 qs = qs.filter(**{f"{field}__in": values})
         days = p.get("posted_within")
         if days and days.isdigit():
@@ -80,16 +93,38 @@ class JobSearchView(ListAPIView):
         if p.get("company"):
             qs = qs.filter(company_id=p.get("company"))
         profile = _candidate(self.request)
-        qs = annotate_for_candidate(qs, profile)
-        if profile and p.get("sort") == "match":
+        scope = p.get("scope")
+        if profile and scope == "saved":
+            qs = qs.filter(saved_by__candidate=profile)
+        elif profile and scope == "recommended":
+            from apps.matching.models import MatchingConfig
+
+            config = MatchingConfig.current()
+            qs = qs.filter(Exists(MatchResult.objects.filter(
+                job=OuterRef("pk"), candidate=profile, score__gte=config.min_score_to_recommend,
+                coverage__gte=config.min_coverage_to_recommend)))
+        return qs
+
+    def get_queryset(self):
+        p = self.request.query_params
+        profile = _candidate(self.request)
+        qs = annotate_for_candidate(self._filtered(), profile)
+        sort = p.get("sort")
+        if profile and sort == "match":
             rank = MatchResult.objects.filter(job=OuterRef("pk"), candidate=profile).values("rank_score")[:1]
-            return qs.annotate(rank=Subquery(rank)).order_by("-rank", "-published_at")
+            return qs.annotate(rank=Subquery(rank)).order_by(F("rank").desc(nulls_last=True), "-published_at")
+        if sort == "salary":
+            return qs.order_by(F("salary_max").desc(nulls_last=True), "-published_at")
         return qs.order_by("-published_at", "-id")
 
     def list(self, request, *args, **kwargs):
         page = self.paginate_queryset(self.get_queryset())
         attach_matches(page, _candidate(request))
-        return self.get_paginated_response(self.get_serializer(page, many=True).data)
+        response = self.get_paginated_response(self.get_serializer(page, many=True).data)
+        counts = (self._filtered(skip="work_arrangement").order_by().values("work_arrangement")
+                  .annotate(n=Count("id", distinct=True)))
+        response.data["facets"] = {"work_arrangement": {row["work_arrangement"]: row["n"] for row in counts}}
+        return response
 
 
 @api_view(["GET"])
@@ -140,7 +175,7 @@ class SavedJobsView(ListAPIView):
 
     def get_queryset(self):
         profile = self.request.user.candidate_profile
-        qs = Job.objects.filter(saved_by__candidate=profile).select_related("company").order_by("-saved_by__created_at")
+        qs = public_jobs().filter(saved_by__candidate=profile).order_by("-saved_by__created_at")
         return annotate_for_candidate(qs, profile)
 
     def list(self, request, *args, **kwargs):

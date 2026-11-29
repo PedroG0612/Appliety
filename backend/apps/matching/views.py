@@ -4,7 +4,7 @@ from rest_framework.decorators import api_view, permission_classes
 from rest_framework.response import Response
 
 from apps.core.permissions import IsCandidate, IsCompany
-from apps.jobs.models import Application, Job, SavedJob
+from apps.jobs.models import Application, Job, JobSkill, SavedJob
 from apps.jobs.serializers import JobListSerializer
 from apps.profiles.models import CandidateSkill
 from apps.profiles.serializers import CandidateSummarySerializer
@@ -31,7 +31,9 @@ def job_recommendations(request):
         MatchResult.objects.filter(candidate=profile, job__status=Job.Status.PUBLISHED, score__gte=config.min_score_to_recommend,
                                    coverage__gte=config.min_coverage_to_recommend)
         .exclude(job__applications__candidate=profile)
-        .select_related("job__company").order_by("-rank_score")[: _limit(request)]
+        .select_related("job__company")
+        .prefetch_related(Prefetch("job__skills", queryset=JobSkill.objects.select_related("skill").order_by("-is_required", "id")))
+        .order_by("-rank_score")[: _limit(request)]
     )
     saved = set(SavedJob.objects.filter(candidate=profile, job__in=[r.job_id for r in results]).values_list("job_id", flat=True))
     jobs = []

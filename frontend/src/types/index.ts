@@ -223,6 +223,11 @@ export interface JobListItem {
   has_applied: boolean
   match: MatchInfo | null
   labels: JobLabels
+  excerpt: string
+  skill_names: string[]
+}
+export interface JobSearchPage extends Paginated<JobListItem> {
+  facets: { work_arrangement: Record<string, number> }
 }
 export interface JobDetail extends JobListItem {
   description: string
