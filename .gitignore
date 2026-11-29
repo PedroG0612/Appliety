@@ -1,0 +1,56 @@
+# --- Secrets / environment ---
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# --- Python ---
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+env/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+staticfiles/
+media/
+
+# --- Local databases ---
+*.sqlite3
+*.db
+
+# --- Node / frontend ---
+node_modules/
+dist/
+build/
+*.tsbuildinfo
+.vite/
+coverage/
+
+# --- Model caches ---
+.hf_cache/
+models_cache/
+
+# --- Sensitive documents accidentally saved locally ---
+*.cv.pdf
+uploads/
+private_docs/
+
+# --- Editors / OS / temp ---
+.vscode/
+.idea/
+*.log
+*.tmp
+*.swp
+.DS_Store
+Thumbs.db
+desktop.ini
+nul
+
+# --- Local tooling ---
+.claude/

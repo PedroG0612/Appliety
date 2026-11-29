@@ -1,0 +1,40 @@
+import { screen } from '@testing-library/react'
+import JobSearchPage from '@/pages/jobs/JobSearchPage'
+import { mockApi, renderApp } from './utils'
+
+const job = {
+  id: 7, title: 'Desenvolvedor(a) React',
+  company: { id: 1, name: 'Empresa X', logo_url: null, industry: '', city: '', state: '', is_verified: true, is_demo: true },
+  city: '', state: '', work_arrangement: 'REMOTO', seniority: 'PLENO', employment_type: 'CLT', category: 'DESENVOLVIMENTO',
+  salary_min: null, salary_max: null, published_at: new Date().toISOString(), status: 'PUBLICADA', is_saved: false, has_applied: true, match: null,
+  labels: { work_arrangement: 'Remoto', seniority: 'Pleno', employment_type: 'CLT', category: 'Dev' },
+}
+const candidate = { id: 1, email: 'a@x', role: 'CANDIDATE', email_verified: true, display_name: 'Ana', avatar_url: null, headline: '', profile_id: 1, is_demo: false }
+
+describe('job search', () => {
+  beforeAll(() => {
+    window.IntersectionObserver = class {
+      observe() {}
+      disconnect() {}
+      unobserve() {}
+    } as unknown as typeof IntersectionObserver
+    window.matchMedia = (() => ({ matches: false })) as unknown as typeof window.matchMedia
+  })
+
+  it('lists jobs from the API and never asks a logged-in applicant to register', async () => {
+    mockApi({
+      'GET /auth/me/': { user: candidate },
+      'GET /jobs/': { count: 1, next: null, previous: null, results: [job] },
+      'GET /jobs/7/': {
+        ...job, description: 'Descrição', responsibilities: '', skills: [{ name: 'React', is_required: true }], min_years_experience: null,
+        required_education_level: '', education_field: '', education_required: false, certifications: [], certifications_required: false,
+        created_at: '', updated_at: '',
+      },
+    })
+    renderApp(<JobSearchPage />, { route: '/vagas?vaga=7', path: '/vagas' })
+    expect(await screen.findByText('1 vaga')).toBeInTheDocument()
+    expect(await screen.findByRole('heading', { name: 'Desenvolvedor(a) React' })).toBeInTheDocument()
+    expect(screen.getAllByText('Candidatura enviada').length).toBeGreaterThan(0)
+    expect(screen.queryByText(/Entrar para se candidatar/)).not.toBeInTheDocument()
+  })
+})

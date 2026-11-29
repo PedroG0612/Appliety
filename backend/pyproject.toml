@@ -1,0 +1,10 @@
+[tool.pytest.ini_options]
+DJANGO_SETTINGS_MODULE = "config.settings_test"
+python_files = ["test_*.py"]
+addopts = "-q --reuse-db"
+markers = ["supabase: tests that talk to the real Supabase Storage / database (slower)"]
+
+[tool.ruff]
+line-length = 140
+target-version = "py313"
+exclude = ["**/migrations/**"]
