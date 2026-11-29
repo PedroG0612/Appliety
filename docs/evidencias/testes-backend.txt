@@ -1,0 +1,22 @@
+============================= test session starts =============================
+platform win32 -- Python 3.13.7, pytest-8.4.2, pluggy-1.7.0
+django: version: 5.2.8, settings: config.settings_test (from ini)
+rootdir: C:\Users\Pichau\Desktop\TCC com Claude\backend
+configfile: pyproject.toml
+plugins: django-4.11.1
+collected 127 items
+
+apps\accounts\tests\test_auth.py ...............                         [ 11%]
+apps\companies\tests\test_verification.py ...........                    [ 20%]
+apps\core\tests\test_supabase.py .......                                 [ 25%]
+apps\jobs\tests\test_jobs.py ..............                              [ 37%]
+apps\matching\tests\test_engine.py ...........                           [ 45%]
+apps\messaging\tests\test_messaging.py .....                             [ 49%]
+apps\moderation\tests\test_admin.py .............                        [ 59%]
+apps\notifications\tests\test_notifications.py ...                       [ 62%]
+apps\profiles\tests\test_profiles.py .........                           [ 69%]
+apps\social\tests\test_social.py .........                               [ 76%]
+apps\core\tests\test_demo_media.py ...                                   [ 78%]
+apps\matching\tests\test_scoring.py ...........................          [100%]
+
+======================= 127 passed in 784.17s (0:13:04) =======================

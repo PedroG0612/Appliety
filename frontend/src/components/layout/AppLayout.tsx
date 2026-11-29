@@ -10,6 +10,7 @@ import { Alert, Avatar, Button } from '@/components/ui'
 import { useToast } from '@/components/ui/toast'
 import { api } from '@/lib/api'
 import type { Me } from '@/types'
+import { ThemeSwitch, ThemeToggle } from './ThemeToggle'
 import { Logo } from './Logo'
 
 interface NavItem {
@@ -95,13 +96,17 @@ function UserMenu({ user }: { user: Me }) {
         <span className="hidden items-center gap-0.5 lg:flex">Eu <ChevronDown className="size-3" /></span>
       </button>
       {open && (
-        <div role="menu" className="absolute right-0 top-[calc(100%+10px)] w-72 rounded-[16px] border border-line bg-white p-2 shadow-[var(--shadow-pop)]">
+        <div role="menu" className="absolute right-0 top-[calc(100%+10px)] w-72 rounded-[16px] border border-line bg-surface p-2 shadow-[var(--shadow-pop)]">
           <div className="flex items-center gap-3 border-b border-line px-2 pb-3 pt-1">
             <Avatar src={user.avatar_url} name={user.display_name} size={44} square={user.role === 'COMPANY'} />
             <div className="min-w-0">
               <p className="truncate font-semibold text-ink">{user.display_name}</p>
               <p className="truncate text-[13px] text-muted">{user.headline || user.email}</p>
             </div>
+          </div>
+          <div className="border-b border-line px-2 py-3">
+            <p className="mb-2 text-[12px] font-semibold text-muted">Aparência</p>
+            <ThemeSwitch />
           </div>
           <div className="py-1">
             {items.map((item) => (
@@ -135,7 +140,7 @@ export function AppHeader() {
   if (!user) return null
   const items = navFor(user)
   return (
-    <header className="sticky top-0 z-40 border-b border-line-soft bg-white/95 backdrop-blur">
+    <header className="sticky top-0 z-40 border-b border-line-soft bg-surface/95 backdrop-blur">
       <div className="mx-auto flex h-[64px] max-w-[1280px] items-center justify-between gap-3 px-3 sm:px-6">
         <Logo size="sm" className="max-sm:hidden" />
         <nav aria-label="Principal" className="flex h-full flex-1 items-stretch justify-between sm:flex-none sm:justify-end">
@@ -157,6 +162,7 @@ export function AppHeader() {
             </NavLink>
           ))}
           <div className="flex items-center border-l border-line-soft pl-1 sm:pl-2">
+            <ThemeToggle className="max-md:hidden" />
             <UserMenu user={user} />
           </div>
         </nav>

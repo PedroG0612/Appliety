@@ -10,9 +10,9 @@ export function AuthShell({ title, subtitle, children, footer, wide = false }: {
   wide?: boolean
 }) {
   return (
-    <div className="bg-gradient-to-b from-[#f1f5ff] to-[#fdfeff] px-4 py-12 sm:py-16">
+    <div className="bg-gradient-to-b from-surface-alt to-surface px-4 py-12 sm:py-16">
       <div className={`mx-auto ${wide ? 'max-w-2xl' : 'max-w-md'}`}>
-        <div className="rounded-[20px] border border-line bg-white p-6 shadow-[var(--shadow-card)] sm:p-9">
+        <div className="rounded-[20px] border border-line bg-surface p-6 shadow-[var(--shadow-card)] sm:p-9">
           <h1 className="text-[28px] font-bold leading-tight text-ink">{title}</h1>
           {subtitle && <p className="mt-2 text-[15px] text-muted">{subtitle}</p>}
           <div className="mt-7">{children}</div>

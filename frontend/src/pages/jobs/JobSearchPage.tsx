@@ -23,9 +23,9 @@ const money = (v: number) => `R$ ${v.toLocaleString('pt-BR')}`
 
 // Soft tag colours from the Appliety palette (blue, green and amber).
 const TAG = {
-  arrangement: 'bg-[#eff4ff] text-brand',
-  contract: 'bg-[#eaf7f1] text-[#13734d]',
-  level: 'bg-[#fff4e5] text-[#a8580a]',
+  arrangement: 'bg-brand-soft text-brand',
+  contract: 'bg-success-soft text-success-ink',
+  level: 'bg-warning-50 text-warning-ink',
 }
 
 // -- filters (left column) -------------------------------------------------------------------------
@@ -35,7 +35,7 @@ function CheckRow({ label, checked, count, onChange }: { label: string; checked:
       <input type="checkbox" checked={checked} onChange={onChange} className="peer sr-only" />
       <span aria-hidden className={clsx(
         'flex size-[17px] shrink-0 items-center justify-center rounded-[5px] border text-[11px] font-bold text-white peer-focus-visible:ring-2 peer-focus-visible:ring-brand/40',
-        checked ? 'border-brand bg-brand' : 'border-[#c6d0e3] bg-white',
+        checked ? 'border-brand bg-brand' : 'border-control bg-surface',
       )}>{checked && '✓'}</span>
       <span className="flex-1">{label}</span>
       {count !== undefined && <span className="text-[12px] text-muted">{count}</span>}
@@ -66,7 +66,7 @@ function SalaryRange({ low, high, onCommit }: { low: number; high: number; onCom
         <span className="font-semibold text-ink">{money(range[0])} – {range[1] >= SALARY_MAX ? `${money(SALARY_MAX)}+` : money(range[1])}</span>
       </div>
       <div className="relative mt-[14px] h-[16px]">
-        <div className="absolute inset-x-0 top-1/2 h-[4px] -translate-y-1/2 rounded-full bg-[#e8eef8]" />
+        <div className="absolute inset-x-0 top-1/2 h-[4px] -translate-y-1/2 rounded-full bg-track" />
         <div className="absolute top-1/2 h-[4px] -translate-y-1/2 rounded-full bg-brand" style={{ left: pct(range[0]), right: `calc(100% - ${pct(range[1])})` }} />
         <input type="range" aria-label="Salário mínimo" min={0} max={SALARY_MAX} step={SALARY_STEP} value={range[0]} className={thumb}
           onChange={(e) => setRange([Math.min(Number(e.target.value), range[1] - SALARY_STEP), range[1]])} onPointerUp={commit} onKeyUp={commit} />
@@ -179,9 +179,9 @@ function JobCard({ job, onOpen, onApply }: { job: JobListItem; onOpen: () => voi
           <p className="truncate text-[12px] text-muted">{place}</p>
         </div>
         <div className="flex gap-2">
-          <button type="button" onClick={onOpen} className={`${btn} border border-ink/80 text-ink hover:bg-[#f6f9ff]`}>Detalhes</button>
+          <button type="button" onClick={onOpen} className={`${btn} border border-ink/80 text-ink hover:bg-canvas-soft`}>Detalhes</button>
           {isCandidate && job.has_applied ? (
-            <span className={`${btn} gap-1 bg-[#eaf7f1] text-[#13734d]`}><CheckCircle2 className="size-4" /> Enviada</span>
+            <span className={`${btn} gap-1 bg-success-soft text-success-ink`}><CheckCircle2 className="size-4" /> Enviada</span>
           ) : isCandidate ? (
             <button type="button" onClick={onApply} className={`${btn} bg-brand text-white hover:bg-brand-hover`}>Candidatar-se</button>
           ) : !user ? (
@@ -258,12 +258,12 @@ export default function JobSearchPage() {
     { value: 'salary', label: 'Maior salário' },
   ]
   const moreCategories = CATEGORIES.filter((c) => !QUICK_CATEGORIES.includes(c.value as (typeof QUICK_CATEGORIES)[number]))
-  const chip = (active: boolean) => clsx('whitespace-nowrap rounded-full px-[12px] py-[6px] text-[13px] font-medium', active ? 'bg-[#eff4ff] text-brand' : 'text-muted hover:text-ink')
+  const chip = (active: boolean) => clsx('whitespace-nowrap rounded-full px-[12px] py-[6px] text-[13px] font-medium', active ? 'bg-brand-soft text-brand' : 'text-muted hover:text-ink')
 
   return (
-    <div className="min-h-[calc(100vh-64px)] bg-[#f6f9ff]">
+    <div className="min-h-[calc(100vh-64px)] bg-canvas-soft">
       {/* Search and quick filters bar */}
-      <section className={`border-b ${LINE} bg-white`}>
+      <section className={`border-b ${LINE} bg-surface`}>
         <form onSubmit={submit} role="search" className={`${CONTAINER} flex flex-col gap-3 py-[14px] lg:flex-row lg:items-center lg:gap-4`}>
           <div className="flex items-center gap-1 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
             <button type="button" onClick={() => update({ category: null, vaga: null })} className={chip(!category)}>Todas</button>
@@ -283,7 +283,7 @@ export default function JobSearchPage() {
             </label>
           </div>
 
-          <label className="flex h-[42px] min-w-0 flex-1 items-center gap-2 rounded-full bg-[#f3f6fc] pl-[18px] pr-[6px] lg:max-w-[420px]">
+          <label className="flex h-[42px] min-w-0 flex-1 items-center gap-2 rounded-full bg-chip pl-[18px] pr-[6px] lg:max-w-[420px]">
             <span className="sr-only">Cargo, palavra-chave ou empresa</span>
             <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Cargo, palavra-chave ou empresa"
               className="h-full min-w-0 flex-1 bg-transparent text-[14px] text-ink placeholder:text-muted focus:outline-none" />
@@ -299,7 +299,7 @@ export default function JobSearchPage() {
               <input value={where} onChange={(e) => setWhere(e.target.value)} onBlur={() => where.trim() !== (params.get('location') ?? '') && update({ location: where.trim() || null, vaga: null })}
                 placeholder="Localização" className="w-[130px] bg-transparent text-ink placeholder:text-muted focus:outline-none" />
             </label>
-            <span aria-hidden className="hidden h-[22px] w-px bg-[#dfe5f1] sm:block" />
+            <span aria-hidden className="hidden h-[22px] w-px bg-line sm:block" />
             <label className="relative flex items-center text-[13px] text-ink">
               <span className="sr-only">Data de publicação</span>
               <select value={params.get('posted_within') ?? ''} onChange={(e) => update({ posted_within: e.target.value || null, vaga: null })}
@@ -319,7 +319,7 @@ export default function JobSearchPage() {
             {showFilters ? <X className="size-4" /> : <SlidersHorizontal className="size-4" />}
             {showFilters ? 'Ocultar filtros' : `Filtros${activeFilters ? ` (${activeFilters})` : ''}`}
           </button>
-          <div className={clsx('max-lg:mt-3 max-lg:rounded-[18px] max-lg:border max-lg:border-[#dfe5f1] max-lg:bg-white max-lg:p-4', !showFilters && 'max-lg:hidden')}>
+          <div className={clsx('max-lg:mt-3 max-lg:rounded-[18px] max-lg:border max-lg:border-line max-lg:bg-surface max-lg:p-4', !showFilters && 'max-lg:hidden')}>
             <Filters params={params} update={update} facets={facets} />
           </div>
         </aside>
@@ -328,9 +328,9 @@ export default function JobSearchPage() {
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div className="flex flex-wrap items-center gap-3">
               <h1 className="text-[20px] font-bold text-ink">{heading}</h1>
-              <span className={`rounded-full border ${LINE} bg-white px-[10px] py-[2px] text-[12px] font-semibold text-muted`}>{list.isPending ? '…' : total}</span>
+              <span className={`rounded-full border ${LINE} bg-surface px-[10px] py-[2px] text-[12px] font-semibold text-muted`}>{list.isPending ? '…' : total}</span>
               {tabs.length > 0 && (
-                <div role="tablist" aria-label="Escopo das vagas" className={`flex rounded-full border ${LINE} bg-white p-[3px]`}>
+                <div role="tablist" aria-label="Escopo das vagas" className={`flex rounded-full border ${LINE} bg-surface p-[3px]`}>
                   {tabs.map((t) => (
                     <button key={t.value} role="tab" type="button" aria-selected={tab === t.value}
                       onClick={() => update({ aba: t.value, ordem: null, vaga: null })}
@@ -375,7 +375,7 @@ export default function JobSearchPage() {
               <p className="text-[13px] text-muted">Mostrando {jobs.length} de {total} vaga{total === 1 ? '' : 's'}</p>
               {list.hasNextPage && (
                 <button type="button" onClick={() => list.fetchNextPage()} disabled={list.isFetchingNextPage}
-                  className="h-[40px] rounded-full bg-[#eff4ff] px-[28px] text-[14px] font-semibold text-brand hover:bg-brand-100 disabled:opacity-60">
+                  className="h-[40px] rounded-full bg-brand-soft px-[28px] text-[14px] font-semibold text-brand hover:bg-brand-100 disabled:opacity-60">
                   {list.isFetchingNextPage ? 'Carregando…' : 'Carregar mais vagas'}
                 </button>
               )}

@@ -3,6 +3,12 @@
 Plataforma profissional de vagas e recrutamento que conecta **candidatos** e **empresas** por meio de um
 **sistema híbrido e explicável de compatibilidade** (matching). Projeto de TCC — SENAI.
 
+> **Versão estável: v1.0.0 (Code Freeze)** — tag Git [`v1.0.0`](https://github.com/PedroG0612/Appliety/releases/tag/v1.0.0).
+> Documentação técnica em PDF: [docs/Documentacao_Tecnica_Appliety_v1.0.0.pdf](docs/Documentacao_Tecnica_Appliety_v1.0.0.pdf) ·
+> evidências dos testes: [docs/evidencias/](docs/evidencias/) · histórico: [CHANGELOG.md](CHANGELOG.md).
+
+**Equipe:** Pedro Garcia · Guilherme Coutinho · Daniel Vara · Guilherme Lima · Pedro Matos
+
 | Camada | Tecnologia |
 |---|---|
 | Frontend | React 19 · TypeScript · Vite 6 · Tailwind CSS 4 · TanStack Query · React Router 7 |
@@ -25,6 +31,8 @@ o cliente JavaScript do Supabase, e o `frontend/.env` não contém chaves do Sup
 | [docs/MATCHING.md](docs/MATCHING.md) | Algoritmo, pesos, normalização, modelo semântico, embeddings, limitações e equidade |
 | [docs/VERIFICACAO_EMPRESAS.md](docs/VERIFICACAO_EMPRESAS.md) | BrasilAPI, QSA e fluxo de aprovação manual |
 | [docs/SUPABASE.md](docs/SUPABASE.md) | Guia do Supabase: criação do projeto, conexão, Storage, políticas e verificação |
+| [docs/Documentacao_Tecnica_Appliety_v1.0.0.pdf](docs/Documentacao_Tecnica_Appliety_v1.0.0.pdf) | Documentação técnica da entrega (Code Freeze), com testes e evidências |
+| [docs/CREDITOS_IMAGENS.md](docs/CREDITOS_IMAGENS.md) | Créditos das fotos usadas nos dados de demonstração |
 
 ## Pré-requisitos
 
@@ -208,4 +216,6 @@ dados de demonstração e recomendações calculadas (detalhes em [docs/SUPABASE
 * O matching é uma recomendação explicável; pesos e limiares são valores iniciais a calibrar (ver [docs/MATCHING.md](docs/MATCHING.md)).
 * Mensagens usam *polling* (5 s na conversa aberta), não WebSocket.
 * Compartilhamento (repost) de publicações não foi implementado.
+* O ESLint mostra 14 avisos de *fast refresh* (arquivos que exportam componentes e funções juntos); eles só afetam o
+  recarregamento rápido em desenvolvimento, não o funcionamento.
 * A verificação de empresas depende de análise humana por design; a BrasilAPI é apenas evidência preliminar.

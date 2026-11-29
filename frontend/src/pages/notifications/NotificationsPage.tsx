@@ -47,7 +47,7 @@ function NotificationItem({ n, onOpen }: { n: AppNotification; onOpen: () => voi
   const Icon = ICONS[n.type] ?? Bell
   return (
     <li>
-      <article className={clsx('flex gap-[14px] rounded-[16px] border px-[18px] py-[16px]', n.is_read ? `${LINE} bg-white` : 'border-[#d6e2ff] bg-[#f3f7ff]')}>
+      <article className={clsx('flex gap-[14px] rounded-[16px] border px-[18px] py-[16px]', n.is_read ? `${LINE} bg-surface` : 'border-brand-200 bg-brand-soft')}>
         {n.actor ? (
           <Avatar src={n.actor.avatar_url} name={n.actor.name} size={40} square={n.actor.role === 'COMPANY'} />
         ) : (
@@ -95,7 +95,7 @@ function Preferences() {
                 <span id={`pref-${key}`} className="text-[13px] text-ink">{PREFERENCE_LABEL[key]}</span>
                 <button type="button" role="switch" aria-checked={on} aria-labelledby={`pref-${key}`} disabled={save.isPending}
                   onClick={() => save.mutate({ [key]: !on })}
-                  className={clsx('relative h-[20px] w-[36px] shrink-0 rounded-full transition-colors disabled:opacity-60', on ? 'bg-brand' : 'bg-[#d5dceb]')}>
+                  className={clsx('relative h-[20px] w-[36px] shrink-0 rounded-full transition-colors disabled:opacity-60', on ? 'bg-brand' : 'bg-control')}>
                   <span className={clsx('absolute top-[2px] size-[16px] rounded-full bg-white shadow transition-[left]', on ? 'left-[18px]' : 'left-[2px]')} />
                 </button>
               </li>
@@ -143,7 +143,7 @@ export default function NotificationsPage() {
   const sideRow = (f: Filter, label: string, count: number | undefined) => (
     <li key={f}>
       <button type="button" onClick={() => setFilter(f)} aria-current={filter === f ? 'page' : undefined}
-        className={clsx('flex w-full items-center justify-between rounded-[10px] px-[10px] py-[9px] text-[13px]', filter === f ? 'bg-[#eff4ff] font-semibold text-brand' : 'text-ink-soft hover:bg-[#f6f9ff]')}>
+        className={clsx('flex w-full items-center justify-between rounded-[10px] px-[10px] py-[9px] text-[13px]', filter === f ? 'bg-brand-soft font-semibold text-brand' : 'text-ink-soft hover:bg-canvas-soft')}>
         {label}<span className={clsx('font-semibold', filter === f ? 'text-brand' : 'text-ink')}>{count ?? ''}</span>
       </button>
     </li>
@@ -159,7 +159,7 @@ export default function NotificationsPage() {
   )
 
   return (
-    <div className="bg-[#f6f9ff]">
+    <div className="bg-canvas-soft">
       <PageHero eyebrow="Fique por dentro da sua jornada" title="Notificações"
         subtitle="Todas as novidades das suas candidaturas, conexões e conversas em um só lugar."
         action={<button type="button" onClick={() => readAll.mutate()} disabled={readAll.isPending || counts?.unread === 0} className={`${PILL_LINK} h-[40px] px-[22px]`}>Marcar todas como lidas</button>} />
@@ -184,7 +184,7 @@ export default function NotificationsPage() {
           <div role="tablist" aria-label="Filtrar notificações" className={`${CARD} flex h-[50px] items-center gap-2 rounded-[14px] px-[8px]`}>
             {([['todas', 'Todas'], ['nao-lidas', `Não lidas${counts ? ` (${counts.unread})` : ''}`]] as const).map(([f, label]) => (
               <button key={f} role="tab" type="button" aria-selected={filter === f} onClick={() => setFilter(f)}
-                className={clsx('h-[36px] rounded-[10px] px-[18px] text-[14px]', filter === f ? 'bg-[#eff4ff] font-semibold text-brand' : 'font-medium text-muted hover:text-ink')}>
+                className={clsx('h-[36px] rounded-[10px] px-[18px] text-[14px]', filter === f ? 'bg-brand-soft font-semibold text-brand' : 'font-medium text-muted hover:text-ink')}>
                 {label}
               </button>
             ))}

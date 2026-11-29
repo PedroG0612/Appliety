@@ -24,7 +24,7 @@ accounts_user ─1:1─ profiles_candidateprofile ─1:N─ profiles_candidatesk
       ├─1:N─ social_post ─1:N─ social_comment ; social_post ─1:N─ social_postlike
       ├─── social_connection (requester, addressee)
       ├─── messaging_conversationparticipant ─N:1─ messaging_conversation ─1:N─ messaging_message
-      ├─1:N─ notifications_notification
+      ├─1:N─ notifications_notification ; 1:1─ notifications_notificationpreference
       └─── moderation_report / moderation_adminactionlog
 companies_cnpjlookup (cache BrasilAPI) · matching_matchingconfig (pesos) · matching_matchingtask (fila)
 ```
@@ -57,6 +57,7 @@ companies_cnpjlookup (cache BrasilAPI) · matching_matchingconfig (pesos) · mat
 | `social_connection` | requester, addressee, pair_key, status | **único parcial** em pair_key para PENDENTE/ACEITA (impede duplicata e pedido inverso); CHECK sem auto-conexão |
 | `messaging_conversation` / `participant` / `message` | pair_key, last_message_at, last_read_at | conversa única por par; participante único |
 | `notifications_notification` | type, title, body, link, read_at | índices (recipient, read_at), (recipient, -created_at) |
+| `notifications_notificationpreference` | applications, connections, messages, social, recommendations (booleans) | 1:1 com usuário; criada só quando o usuário altera algo |
 | `moderation_report` | target_type/id, reason, status, resolution | denúncia aberta única por (denunciante, alvo) |
 | `moderation_adminactionlog` | admin, action, target, note | auditoria |
 

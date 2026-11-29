@@ -3,6 +3,7 @@ import { Menu, Search, X } from 'lucide-react'
 import { useState } from 'react'
 import { Link, NavLink, Outlet, useNavigate } from 'react-router-dom'
 import { ButtonLink } from '@/components/ui'
+import { ThemeSwitch, ThemeToggle } from './ThemeToggle'
 import { Logo } from './Logo'
 
 const NAV = [
@@ -16,9 +17,9 @@ export function PublicHeader({ overlay = false }: { overlay?: boolean }) {
   const [open, setOpen] = useState(false)
   const navigate = useNavigate()
   return (
-    <header className={clsx('relative z-30 h-[75px] border-b border-line-soft', overlay ? 'bg-transparent' : 'bg-white')}>
+    <header className={clsx('relative z-30 h-[75px] border-b border-line-soft', overlay ? 'bg-transparent' : 'bg-surface')}>
       {/* Light-blue block behind the actions (Figma: x 1210 → 1536, #D1DFFF) */}
-      <div aria-hidden className="absolute inset-y-0 right-0 hidden w-[calc(326px+max(0px,(100vw-1536px)/2))] bg-[#D1DFFF] lg:block" />
+      <div aria-hidden className="absolute inset-y-0 right-0 hidden w-[calc(326px+max(0px,(100vw-1536px)/2))] bg-brand-hero lg:block" />
       <div className="relative mx-auto flex h-full max-w-[1536px] items-center justify-between gap-4 px-4 sm:px-8 lg:pl-[72px] lg:pr-[35px]">
         <Logo size="lg" className="max-sm:[&_img]:!h-10 max-sm:[&_img]:!w-10 max-sm:[&_span]:text-[30px]" />
         <nav aria-label="Principal" className="hidden h-full items-stretch gap-2 lg:flex xl:gap-[30px] 2xl:absolute 2xl:left-[550px]">
@@ -42,6 +43,7 @@ export function PublicHeader({ overlay = false }: { overlay?: boolean }) {
           <button type="button" onClick={() => navigate('/vagas')} aria-label="Buscar vagas" className="rounded-full p-1 text-ink hover:text-brand">
             <Search className="size-6" strokeWidth={2} />
           </button>
+          <ThemeToggle />
           <span aria-hidden className="h-[26px] w-px bg-brand-300" />
           <ButtonLink to="/entrar" variant="secondary" className="h-[39px] px-[17px] text-sm">Entrar</ButtonLink>
           <ButtonLink to="/cadastro" className="h-[39px] px-[30px] text-[13px]">Criar conta</ButtonLink>
@@ -51,7 +53,7 @@ export function PublicHeader({ overlay = false }: { overlay?: boolean }) {
         </button>
       </div>
       {open && (
-        <div className="absolute inset-x-0 top-full border-b border-line bg-white px-4 pb-4 shadow-[var(--shadow-card)] lg:hidden">
+        <div className="absolute inset-x-0 top-full border-b border-line bg-surface px-4 pb-4 shadow-[var(--shadow-card)] lg:hidden">
           <nav className="flex flex-col py-2" aria-label="Principal (móvel)">
             {NAV.map((item) => (
               <NavLink key={item.to} to={item.to} end={item.end} onClick={() => setOpen(false)}
@@ -60,6 +62,7 @@ export function PublicHeader({ overlay = false }: { overlay?: boolean }) {
               </NavLink>
             ))}
           </nav>
+          <ThemeSwitch className="mb-3" />
           <div className="grid grid-cols-2 gap-2">
             <ButtonLink to="/entrar" variant="secondary" onClick={() => setOpen(false)}>Entrar</ButtonLink>
             <ButtonLink to="/cadastro" onClick={() => setOpen(false)}>Criar conta</ButtonLink>
@@ -111,7 +114,7 @@ export function PublicFooter() {
 
 export function PublicLayout() {
   return (
-    <div className="flex min-h-screen flex-col bg-white">
+    <div className="flex min-h-screen flex-col bg-surface">
       <PublicHeader />
       <main className="flex-1">
         <Outlet />

@@ -12,13 +12,13 @@ export const STAGE_OF: Record<ApplicationStatus, number> = {
 }
 
 export const STATUS_PILL: Record<ApplicationStatus, { label: string; className: string }> = {
-  ENVIADA: { label: 'Candidatura enviada', className: 'bg-[#eff4ff] text-brand' },
-  EM_ANALISE: { label: 'Em análise', className: 'bg-[#eff4ff] text-brand' },
-  EM_ANDAMENTO: { label: 'Em andamento', className: 'bg-[#eff4ff] text-brand' },
-  ENTREVISTA: { label: 'Entrevista agendada', className: 'bg-[#eaf7f1] text-[#13734d]' },
-  ACEITA: { label: 'Contratação aprovada', className: 'bg-[#eaf7f1] text-[#13734d]' },
-  RECUSADA: { label: 'Não selecionada', className: 'bg-[#fdecec] text-[#b42318]' },
-  RETIRADA: { label: 'Retirada', className: 'bg-[#f1f3f7] text-muted' },
+  ENVIADA: { label: 'Candidatura enviada', className: 'bg-brand-soft text-brand' },
+  EM_ANALISE: { label: 'Em análise', className: 'bg-brand-soft text-brand' },
+  EM_ANDAMENTO: { label: 'Em andamento', className: 'bg-brand-soft text-brand' },
+  ENTREVISTA: { label: 'Entrevista agendada', className: 'bg-success-soft text-success-ink' },
+  ACEITA: { label: 'Contratação aprovada', className: 'bg-success-soft text-success-ink' },
+  RECUSADA: { label: 'Não selecionada', className: 'bg-danger-50 text-danger-ink' },
+  RETIRADA: { label: 'Retirada', className: 'bg-chip text-muted' },
 }
 
 export const STATUS_MESSAGE: Record<ApplicationStatus, string> = {

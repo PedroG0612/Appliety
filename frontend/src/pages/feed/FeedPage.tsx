@@ -133,7 +133,7 @@ function Composer({ user }: { user: Me }) {
       {preview && (
         <div className="relative mt-3 ml-14">
           <img src={preview} alt="Pré-visualização" className="max-h-72 rounded-[12px] border border-line object-contain" />
-          <button type="button" onClick={() => setImage(null)} aria-label="Remover imagem" className="absolute right-2 top-2 rounded-full bg-ink/70 p-1 text-white"><X className="size-4" /></button>
+          <button type="button" onClick={() => setImage(null)} aria-label="Remover imagem" className="absolute right-2 top-2 rounded-full bg-[#050b18]/70 p-1 text-white"><X className="size-4" /></button>
         </div>
       )}
       <div className="mt-3 flex items-center justify-between pl-14">

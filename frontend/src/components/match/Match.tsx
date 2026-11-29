@@ -72,7 +72,7 @@ export function MatchBreakdown({ match, audience = 'candidate' }: { match: Match
       </div>
       <ul className="flex flex-col gap-2.5">
         {dims.map((d) => (
-          <li key={d.key} className="rounded-[12px] border border-line bg-white px-3.5 py-3">
+          <li key={d.key} className="rounded-[12px] border border-line bg-surface px-3.5 py-3">
             <div className="flex items-center justify-between gap-3">
               <p className="text-sm font-semibold text-ink">
                 {d.label} <span className="font-normal text-muted">· peso {Math.round(d.weight * 100)}%</span>

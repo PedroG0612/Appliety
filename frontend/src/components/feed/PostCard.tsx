@@ -178,7 +178,7 @@ export function PostCard({ post, defaultOpenComments = false, onDeleted }: { pos
             <MoreHorizontal className="size-5" />
           </button>
           {menu && (
-            <div className="absolute right-0 z-10 mt-1 w-44 rounded-[12px] border border-line bg-white p-1 shadow-[var(--shadow-pop)]">
+            <div className="absolute right-0 z-10 mt-1 w-44 rounded-[12px] border border-line bg-surface p-1 shadow-[var(--shadow-pop)]">
               {post.is_mine ? (
                 <>
                   <button type="button" onClick={() => { setEditing(true); setMenu(false) }} className="flex w-full items-center gap-2 rounded-lg px-3 py-2 text-sm hover:bg-brand-50">

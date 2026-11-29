@@ -54,3 +54,6 @@ nul
 
 # --- Local tooling ---
 .claude/
+
+# Arquivo temporário gerado por docs/documentacao-tecnica/gerar_pdf.py
+docs/documentacao-tecnica/_documentacao_final.html

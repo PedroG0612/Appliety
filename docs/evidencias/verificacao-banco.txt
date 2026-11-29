@@ -1,0 +1,25 @@
+# python manage.py check
+System check identified no issues (0 silenced).
+
+# python manage.py makemigrations --check --dry-run
+No changes detected
+
+# python manage.py showmigrations
+aplicadas: 28
+pendentes: 0
+
+# python manage.py check_supabase
+Banco de dados
+  OK   conexão PostgreSQL (200 ms por consulta)
+  OK   pgvector habilitado (versão 0.8.2)
+  OK   45 tabelas; RLS ativo em todas
+  OK   28 migrações aplicadas
+Storage
+  OK   bucket 'appliety-public' (público)
+  OK   bucket 'appliety-private' (privado)
+  OK   upload no bucket privado
+  OK   download autenticado pelo Django
+  OK   acesso público ao arquivo privado bloqueado (HTTP 400)
+  OK   acesso sem chave bloqueado (HTTP 400)
+  OK   URL assinada temporária funciona
+Tudo certo.

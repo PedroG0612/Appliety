@@ -98,7 +98,7 @@ const PARTNERS = [
 function TrustedCompanies() {
   return (
     <section className="relative z-10 mx-auto max-w-[1536px] px-4 sm:px-8 lg:px-[78px]">
-      <div className="flex flex-col gap-5 border-b border-[#e1e6f1] pb-6 lg:flex-row lg:items-center lg:gap-[25px] lg:pb-[22px]">
+      <div className="flex flex-col gap-5 border-b border-line pb-6 lg:flex-row lg:items-center lg:gap-[25px] lg:pb-[22px]">
         <p className="shrink-0 text-base font-semibold text-ink-soft">A confiança de grandes empresas</p>
         <ul className="flex flex-wrap items-center gap-x-9 gap-y-4 lg:flex-nowrap lg:gap-x-[38px]">
           {PARTNERS.map((p) => (
@@ -126,7 +126,7 @@ function FeaturedJobRow({ job }: { job: JobListItem }) {
     { icon: Clock, text: job.labels.work_arrangement },
   ].filter((d) => d.text)
   return (
-    <article className="flex flex-col gap-4 rounded-[17px] border border-[#dee4f1] bg-white px-5 py-4 sm:flex-row sm:items-center sm:gap-0 sm:py-3 sm:pl-10 sm:pr-7">
+    <article className="flex flex-col gap-4 rounded-[17px] border border-line bg-surface px-5 py-4 sm:flex-row sm:items-center sm:gap-0 sm:py-3 sm:pl-10 sm:pr-7">
       <div className="flex min-w-0 flex-1 items-center gap-5 sm:gap-[50px]">
         <Avatar src={job.company.logo_url} name={job.company.name} size={62} square className="border-0" />
         <div className="min-w-0">
@@ -183,14 +183,14 @@ function FeaturedJobs() {
         </div>
         <div className="flex flex-col gap-[7px]">
           {isPending && Array.from({ length: 4 }).map((_, i) => <Skeleton key={i} className="h-[90px] rounded-[17px]" />)}
-          {isError && <p className="rounded-[17px] border border-line bg-white p-6 text-muted">Não foi possível carregar as vagas agora.</p>}
+          {isError && <p className="rounded-[17px] border border-line bg-surface p-6 text-muted">Não foi possível carregar as vagas agora.</p>}
           {data?.length === 0 && (
-            <p className="rounded-[17px] border border-line bg-white p-6 text-muted">Ainda não há vagas publicadas. Volte em breve!</p>
+            <p className="rounded-[17px] border border-line bg-surface p-6 text-muted">Ainda não há vagas publicadas. Volte em breve!</p>
           )}
           {data?.map((job) => <FeaturedJobRow key={job.id} job={job} />)}
         </div>
       </div>
-      <aside className="relative flex min-h-[380px] flex-col overflow-hidden rounded-[18px] bg-[#e8eeff] lg:h-[439px] lg:min-h-0">
+      <aside className="relative flex min-h-[380px] flex-col overflow-hidden rounded-[18px] bg-track lg:h-[439px] lg:min-h-0">
         <h2 className="px-[33px] pt-[25px] text-[27px] font-bold leading-tight text-ink">Construa seu futuro<br />com a Appliety</h2>
         <Link to="/cadastro" className="relative z-10 mx-[33px] mt-auto mb-0 flex h-12 w-[212px] items-center justify-between rounded-[25px] bg-brand pl-5 pr-[18px] text-[15px] font-semibold text-white hover:bg-brand-hover lg:mt-[105px]">
           Crie sua conta <ArrowRight className="size-5" />
@@ -224,7 +224,7 @@ function SmartMatching() {
             <Brush box={[213.6, 144.8, 354.137, 146.23]} inner={[352, 140.8]} rotate={0.89} />
             <Brush box={[43.2, 75.2, 365.825, 324.346]} inner={[352, 140.8]} rotate={37.02} />
             <img src={matchingPortrait} alt="" loading="lazy" className="absolute max-w-none" style={{ left: 74.4, top: 0, width: 773.6, height: 516, transform: 'rotate(180deg) scaleY(-1)' }} />
-            <div className="absolute rounded-[18px] border border-[#dee6f5] bg-white px-[21px] py-[19px]" style={{ left: 349, top: 381, width: 291 }}>
+            <div className="absolute rounded-[18px] border border-line bg-surface px-[21px] py-[19px]" style={{ left: 349, top: 381, width: 291 }}>
               <p className="text-base font-semibold leading-[22px] text-brand">Habilidades + oportunidades</p>
               <p className="mt-[9px] text-[15px] leading-[21px] text-muted">Conexões que fazem sentido.</p>
             </div>
@@ -238,7 +238,7 @@ function SmartMatching() {
           <p className="mt-[30px] text-lg leading-[30px] text-muted lg:text-xl">Facilitando o encontro de empresas e candidatos compatíveis entre si</p>
           <ul className="mt-6 flex flex-wrap gap-3">
             {['Habilidades', 'Objetivos', 'Compatibilidade'].map((t) => (
-              <li key={t} className="rounded-[18px] bg-[#eff4ff] px-[14px] py-[7px] text-sm font-medium leading-5 text-brand">{t}</li>
+              <li key={t} className="rounded-[18px] bg-brand-soft px-[14px] py-[7px] text-sm font-medium leading-5 text-brand">{t}</li>
             ))}
           </ul>
           <Link to={user ? '/vagas' : '/cadastro'} className="mt-[30px] inline-flex h-[52px] items-center gap-6 rounded-[26px] bg-brand pl-[23px] pr-5 text-base font-semibold text-white hover:bg-brand-hover">
@@ -260,14 +260,14 @@ const STEPS = [
 
 function HowItWorks() {
   return (
-    <section id="como-funciona" className="mt-10 scroll-mt-20 bg-[#f1f5ff] py-12 lg:py-[46px]">
+    <section id="como-funciona" className="mt-10 scroll-mt-20 bg-surface-alt py-12 lg:py-[46px]">
       <div className="mx-auto max-w-[1536px] px-4 sm:px-8 lg:px-[88px]">
         <p className="eyebrow text-center">Simples do início ao match</p>
         <h2 className="mt-3 text-center text-[32px] font-bold leading-tight text-ink lg:text-[42px] lg:leading-[59px]">Do seu perfil ao próximo passo.</h2>
         <p className="mt-2 text-center text-lg leading-[25px] text-muted">Uma jornada mais clara para encontrar oportunidades com a sua cara.</p>
         <div className="mt-11 grid gap-[33px] md:grid-cols-3">
           {STEPS.map((s) => (
-            <article key={s.n} className="flex min-h-[250px] flex-col rounded-[20px] border border-[#dee6f5] bg-white p-[23px]">
+            <article key={s.n} className="flex min-h-[250px] flex-col rounded-[20px] border border-line bg-surface p-[23px]">
               <span className="flex h-10 w-12 items-center justify-center rounded-[12px] bg-brand-150 text-lg font-bold text-brand">{s.n}</span>
               <h3 className="mt-5 text-2xl font-bold leading-[34px] text-ink">{s.title}</h3>
               <p className="mt-2.5 text-lg leading-[25px] text-muted">{s.text}</p>
@@ -305,7 +305,7 @@ function Faq() {
           {FAQ.map((item, i) => {
             const isOpen = open === i
             return (
-              <div key={item.q} className={clsx('rounded-[16px] border border-[#dee6f5] transition-colors', isOpen ? 'bg-[#f0f5ff]' : 'bg-white')}>
+              <div key={item.q} className={clsx('rounded-[16px] border border-line transition-colors', isOpen ? 'bg-brand-50' : 'bg-surface')}>
                 <h3>
                   <button type="button" aria-expanded={isOpen} onClick={() => setOpen(isOpen ? -1 : i)}
                     className="flex w-full items-center justify-between gap-6 px-6 py-[21px] text-left text-[19px] font-semibold leading-[27px] text-ink">
@@ -325,7 +325,7 @@ function Faq() {
 
 export default function LandingPage() {
   return (
-    <div className="bg-[#fdfeff]">
+    <div className="bg-surface">
       <Hero />
       <TrustedCompanies />
       <FeaturedJobs />

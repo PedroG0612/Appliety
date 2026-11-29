@@ -52,7 +52,7 @@ Legenda de acesso: 🌐 público · 👤 logado · 🎓 candidato · 🏢 empres
 
 | Método | Rota | Acesso | Descrição |
 |---|---|---|---|
-| GET | `/jobs/` | 🌐 | Busca: `q, location, include_remote, work_arrangement*, seniority*, category*, employment_type*, posted_within (dias), company, sort=match, page` (* múltiplos) |
+| GET | `/jobs/` | 🌐 | Busca: `q, location, include_remote, work_arrangement*, seniority*, category*, employment_type*, posted_within (dias), salary_min, salary_max (faixas que se sobrepõem), company, scope=recommended\|saved, sort=match\|recent\|salary, page` (* múltiplos). Resposta inclui `facets.work_arrangement` |
 | GET | `/jobs/featured/` | 🌐 | 4 vagas mais recentes (página inicial) |
 | GET | `/jobs/{id}/` | 🌐 | Detalhe (+ `match` com explicação para candidatos) |
 | POST/DELETE | `/jobs/{id}/save/` | 🎓 | Salvar/remover |
@@ -96,7 +96,8 @@ Legenda de acesso: 🌐 público · 👤 logado · 🎓 candidato · 🏢 empres
 | GET | `/conversations/{id}/` | participante | Detalhe |
 | GET/POST | `/conversations/{id}/messages/?after=&before=` | participante | Histórico/polling incremental; marca como lida |
 | POST | `/conversations/{id}/read/` | participante | Marcar como lida |
-| GET | `/notifications/?unread=1` | 👤 | Histórico |
+| GET | `/notifications/?unread=1&category=` | 👤 | Histórico; `category` = applications, connections, messages, social ou recommendations. Resposta inclui `counts` por categoria |
+| GET · PATCH | `/notifications/preferences/` | 👤 | Categorias de notificação que o usuário recebe (booleans); verificação e moderação nunca são silenciadas |
 | GET | `/notifications/unread-count/` | 👤 | `{notifications, messages}` |
 | POST | `/notifications/{id}/read/` · `/notifications/read-all/` | 👤 | Marcar lida(s) |
 | POST | `/reports/` | 👤 | Denúncia `{target_type, target_id, reason, details?}` |

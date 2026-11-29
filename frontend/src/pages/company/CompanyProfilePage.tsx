@@ -105,13 +105,13 @@ export default function CompanyProfilePage() {
       <Card className="overflow-hidden">
         <div className="relative h-36 bg-gradient-to-r from-navy to-brand sm:h-48">
           {c.cover_url && <img src={c.cover_url} alt="" className="absolute inset-0 size-full object-cover" />}
-          {isOwn && <UploadImage kind="cover" className="absolute right-3 top-3 flex items-center gap-1.5 rounded-full bg-white/90 px-3 py-1.5 text-[13px] font-semibold"><Camera className="size-4" /> Capa</UploadImage>}
+          {isOwn && <UploadImage kind="cover" className="absolute right-3 top-3 flex items-center gap-1.5 rounded-full bg-surface/90 px-3 py-1.5 text-[13px] font-semibold"><Camera className="size-4" /> Capa</UploadImage>}
         </div>
         <div className="px-5 pb-5 sm:px-7">
           <div className="-mt-12 flex items-end justify-between gap-3">
             <div className="relative">
-              <Avatar src={c.logo_url} name={c.name} size={112} square className="border-4 border-white bg-white" />
-              {isOwn && <UploadImage kind="logo" className="absolute -bottom-1 -right-1 rounded-full border border-line bg-white p-2 shadow"><Camera className="size-4" /></UploadImage>}
+              <Avatar src={c.logo_url} name={c.name} size={112} square className="border-4 border-white bg-surface" />
+              {isOwn && <UploadImage kind="logo" className="absolute -bottom-1 -right-1 rounded-full border border-line bg-surface p-2 shadow"><Camera className="size-4" /></UploadImage>}
             </div>
             {isOwn && <Button variant="outline" pill size="sm" icon={<Pencil className="size-4" />} onClick={() => setEditing(true)}>Editar</Button>}
           </div>

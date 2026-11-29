@@ -51,7 +51,7 @@ export function ProfileProgressCard({ title = 'Seu perfil, seu potencial.', comp
         <span className="text-[13px] font-medium text-ink">Perfil preenchido</span>
         <span className="text-[15px] font-bold text-brand">{percent}%</span>
       </div>
-      <div className="mt-[8px] h-[6px] overflow-hidden rounded-full bg-[#e8eeff]" role="progressbar" aria-valuenow={percent} aria-valuemin={0} aria-valuemax={100} aria-label="Perfil preenchido">
+      <div className="mt-[8px] h-[6px] overflow-hidden rounded-full bg-track" role="progressbar" aria-valuenow={percent} aria-valuemin={0} aria-valuemax={100} aria-label="Perfil preenchido">
         <div className="h-full rounded-full bg-brand" style={{ width: `${percent}%` }} />
       </div>
       <p className="mt-[12px] text-[13px] text-brand">{next ? `Próximo passo: adicione ${next}.` : 'Seu perfil está completo. Mantenha-o atualizado!'}</p>
@@ -77,7 +77,7 @@ export function NextStepCard({ apps, onOpen, compactTitle }: { apps: CandidateAp
       {focus ? (
         <>
           {(interview || note) && (
-            <div className="mt-[14px] rounded-[12px] bg-[#eff4ff] px-[14px] py-[12px]">
+            <div className="mt-[14px] rounded-[12px] bg-brand-soft px-[14px] py-[12px]">
               <p className={EYEBROW}>{interview ? 'Entrevista' : 'Recado da empresa'}</p>
               <p className="mt-[4px] text-[14px] font-semibold leading-[20px] text-ink">{note || 'A empresa vai combinar data e horário com você pelas mensagens.'}</p>
             </div>
@@ -103,7 +103,7 @@ export function NextStepCard({ apps, onOpen, compactTitle }: { apps: CandidateAp
 /** Soft blue tip card ("Sua história faz a diferença.", "Converse com segurança." …). */
 export function TipCard({ eyebrow, title, children, action }: { eyebrow?: string; title: string; children: ReactNode; action?: ReactNode }) {
   return (
-    <section className="rounded-[18px] bg-[#eff4ff] p-[22px]">
+    <section className="rounded-[18px] bg-brand-soft p-[22px]">
       {eyebrow && <p className={EYEBROW}>{eyebrow}</p>}
       <h2 className={`${eyebrow ? 'mt-[8px] ' : ''}text-[17px] font-bold leading-[25px] text-ink`}>{title}</h2>
       <div className="mt-[8px] text-[13px] leading-[19px] text-muted">{children}</div>

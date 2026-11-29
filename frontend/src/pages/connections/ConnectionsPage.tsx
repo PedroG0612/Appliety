@@ -42,7 +42,7 @@ function PersonRow({ p, note, children }: { p: CandidateSummary; note?: string; 
 /** Vertical card: "Pessoas que você pode conhecer" and search results. */
 function PersonTile({ p, note, onConnect, busy }: { p: CandidateSummary; note?: string; onConnect: () => void; busy: boolean }) {
   return (
-    <li className="flex flex-col items-center rounded-[18px] border border-[#dfe5f1] bg-white px-[16px] pb-[16px] pt-[20px] text-center">
+    <li className="flex flex-col items-center rounded-[18px] border border-line bg-surface px-[16px] pb-[16px] pt-[20px] text-center">
       <Link to={`/perfil/${p.id}`}><Avatar src={p.avatar_url} name={p.full_name} size={64} /></Link>
       <Link to={`/perfil/${p.id}`} className="mt-[10px] line-clamp-1 text-[15px] font-bold text-ink hover:text-brand">{p.full_name}</Link>
       <p className="mt-[2px] line-clamp-2 min-h-[34px] text-[12px] leading-[17px] text-ink-soft">{p.headline}</p>
@@ -146,7 +146,7 @@ export default function ConnectionsPage() {
           {items.map((c) => (
             <PersonRow key={c.id} p={c.user} note={kind === 'conexoes' ? `Conectados ${timeAgo(c.created_at)}` : `Enviado ${timeAgo(c.created_at)}`}>
               {kind === 'recebidos' && inviteActions(c)}
-              {kind === 'enviados' && <button type="button" className={clsx(SMALL_BTN, 'bg-[#eff4ff] text-brand hover:bg-brand-100')} onClick={() => act.mutate({ id: c.id, action: 'cancel' })}>Cancelar convite</button>}
+              {kind === 'enviados' && <button type="button" className={clsx(SMALL_BTN, 'bg-brand-soft text-brand hover:bg-brand-100')} onClick={() => act.mutate({ id: c.id, action: 'cancel' })}>Cancelar convite</button>}
               {kind === 'conexoes' && <>
                 <button type="button" className={clsx(SMALL_BTN, 'text-muted hover:text-ink')}
                   onClick={() => window.confirm(`Remover a conexão com ${c.user.full_name}?`) && act.mutate({ id: c.id, action: 'remove' })}>Remover</button>
@@ -162,7 +162,7 @@ export default function ConnectionsPage() {
   const results = people.data?.results.filter((p) => p.user_id !== user?.id) ?? []
 
   return (
-    <div className="bg-[#f6f9ff]">
+    <div className="bg-canvas-soft">
       <PageHero eyebrow="Conexões que fazem sentido" title="Minha rede"
         subtitle="Amplie sua rede, compartilhe experiências e descubra novas possibilidades."
         action={<button type="button" onClick={() => { go({ aba: null }); searchInput.current?.focus() }} className={`${PRIMARY_BTN} h-[44px] px-[28px]`}>Encontrar pessoas</button>} />
@@ -189,7 +189,7 @@ export default function ConnectionsPage() {
               {([['conexoes', 'Minhas conexões'], ['recebidos', 'Convites recebidos'], ['enviados', 'Convites enviados']] as const).map(([k, label]) => (
                 <li key={k}>
                   <button type="button" onClick={() => go({ aba: k, q: null })} aria-current={view === k ? 'page' : undefined}
-                    className={clsx('flex w-full items-center justify-between rounded-[10px] px-[8px] py-[9px] text-[13px]', view === k ? 'bg-[#eff4ff] font-semibold text-brand' : 'text-ink-soft hover:bg-[#f6f9ff]')}>
+                    className={clsx('flex w-full items-center justify-between rounded-[10px] px-[8px] py-[9px] text-[13px]', view === k ? 'bg-brand-soft font-semibold text-brand' : 'text-ink-soft hover:bg-canvas-soft')}>
                     {label} <span className="font-semibold text-ink">{counts[k] ?? '–'}</span>
                   </button>
                 </li>
@@ -220,7 +220,7 @@ export default function ConnectionsPage() {
               {people.isSuccess && results.length === 0 && <div className={`${CARD} mt-4`}><EmptyState title="Ninguém encontrado" description="Tente outro nome, cargo ou habilidade." /></div>}
               <ul className="mt-[14px] grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
                 {results.map((p) => linkedIds.has(p.user_id) ? (
-                  <li key={p.id} className="flex flex-col items-center rounded-[18px] border border-[#dfe5f1] bg-white px-[16px] py-[20px] text-center">
+                  <li key={p.id} className="flex flex-col items-center rounded-[18px] border border-line bg-surface px-[16px] py-[20px] text-center">
                     <Link to={`/perfil/${p.id}`}><Avatar src={p.avatar_url} name={p.full_name} size={64} /></Link>
                     <Link to={`/perfil/${p.id}`} className="mt-[10px] text-[15px] font-bold text-ink hover:text-brand">{p.full_name}</Link>
                     <p className="mt-[2px] line-clamp-2 text-[12px] text-ink-soft">{p.headline}</p>

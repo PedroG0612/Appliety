@@ -242,7 +242,7 @@ export default function CandidateProfilePage() {
         <div className="relative h-36 bg-gradient-to-r from-brand to-[#4f86ff] sm:h-48">
           {profile.cover_url && <img src={profile.cover_url} alt="" className="absolute inset-0 size-full object-cover" />}
           {own && (
-            <ImageUpload kind="cover" onUploaded={onSaved} className="absolute right-3 top-3 flex items-center gap-1.5 rounded-full bg-white/90 px-3 py-1.5 text-[13px] font-semibold text-ink shadow hover:bg-white">
+            <ImageUpload kind="cover" onUploaded={onSaved} className="absolute right-3 top-3 flex items-center gap-1.5 rounded-full bg-surface/90 px-3 py-1.5 text-[13px] font-semibold text-ink shadow hover:bg-surface">
               <Camera className="size-4" /> Capa
             </ImageUpload>
           )}
@@ -250,9 +250,9 @@ export default function CandidateProfilePage() {
         <div className="px-5 pb-5 sm:px-7">
           <div className="relative -mt-12 flex items-end justify-between gap-3 sm:-mt-16">
             <div className="relative">
-              <Avatar src={profile.avatar_url} name={profile.full_name} size={128} className="border-4 border-white bg-white max-sm:!size-24" />
+              <Avatar src={profile.avatar_url} name={profile.full_name} size={128} className="border-4 border-white bg-surface max-sm:!size-24" />
               {own && (
-                <ImageUpload kind="avatar" onUploaded={onSaved} className="absolute bottom-1 right-1 rounded-full border border-line bg-white p-2 text-ink shadow hover:text-brand">
+                <ImageUpload kind="avatar" onUploaded={onSaved} className="absolute bottom-1 right-1 rounded-full border border-line bg-surface p-2 text-ink shadow hover:text-brand">
                   <Camera className="size-4" />
                 </ImageUpload>
               )}

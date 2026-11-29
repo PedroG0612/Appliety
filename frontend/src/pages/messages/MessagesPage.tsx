@@ -66,7 +66,7 @@ function ConversationList({ activeId }: { activeId: number | null }) {
         <div role="tablist" aria-label="Filtrar conversas" className="mt-[12px] flex gap-2">
           {[{ v: false, label: 'Todas' }, { v: true, label: `Não lidas (${unread})` }].map((t) => (
             <button key={t.label} role="tab" type="button" aria-selected={onlyUnread === t.v} onClick={() => setOnlyUnread(t.v)}
-              className={clsx('h-[30px] rounded-full px-[14px] text-[13px]', onlyUnread === t.v ? 'bg-[#eff4ff] font-semibold text-brand' : 'font-medium text-muted hover:text-ink')}>
+              className={clsx('h-[30px] rounded-full px-[14px] text-[13px]', onlyUnread === t.v ? 'bg-brand-soft font-semibold text-brand' : 'font-medium text-muted hover:text-ink')}>
               {t.label}
             </button>
           ))}
@@ -84,7 +84,7 @@ function ConversationList({ activeId }: { activeId: number | null }) {
           {rows.map((c) => (
             <li key={c.id}>
               <Link to={`/mensagens/${c.id}`} aria-current={c.id === activeId ? 'page' : undefined}
-                className={clsx('flex gap-3 rounded-[14px] px-[10px] py-[12px]', c.id === activeId ? 'bg-[#eff4ff]' : 'hover:bg-[#f6f9ff]')}>
+                className={clsx('flex gap-3 rounded-[14px] px-[10px] py-[12px]', c.id === activeId ? 'bg-brand-soft' : 'hover:bg-canvas-soft')}>
                 <Avatar src={c.other?.avatar_url} name={c.other?.name ?? '?'} size={40} square={c.other?.role === 'COMPANY'} />
                 <div className="min-w-0 flex-1">
                   <div className="flex items-baseline justify-between gap-2">
@@ -198,7 +198,7 @@ function Thread({ id }: { id: number }) {
       </header>
 
       {c?.job && (
-        <div className="mx-[18px] mt-[14px] flex flex-wrap items-center justify-between gap-2 rounded-[12px] bg-[#eff4ff] px-[14px] py-[10px]">
+        <div className="mx-[18px] mt-[14px] flex flex-wrap items-center justify-between gap-2 rounded-[12px] bg-brand-soft px-[14px] py-[10px]">
           <div className="min-w-0">
             <p className={EYEBROW}>{application ? 'Sobre sua candidatura' : 'Sobre a vaga'}</p>
             <p className="truncate text-[14px] font-semibold text-ink">{c.job.title}</p>
@@ -224,7 +224,7 @@ function Thread({ id }: { id: number }) {
                 {newDay && <li className="py-1 text-center text-[11px] font-medium text-muted" aria-hidden>{day}</li>}
                 <li className={clsx('flex', m.is_mine ? 'justify-end' : 'justify-start')}>
                   <div className={clsx('max-w-[78%] rounded-[14px] px-[14px] py-[10px] text-[14px] leading-[20px]',
-                    m.is_mine ? 'rounded-br-[4px] bg-brand text-white' : 'rounded-bl-[4px] bg-[#f3f6fc] text-ink')}>
+                    m.is_mine ? 'rounded-br-[4px] bg-brand text-white' : 'rounded-bl-[4px] bg-chip text-ink')}>
                     <p className="whitespace-pre-line break-words">{m.body}</p>
                     <p className={clsx('mt-[4px] text-right text-[10px]', m.is_mine ? 'text-white/75' : 'text-muted')}>{formatTime(m.created_at)}</p>
                   </div>
@@ -327,7 +327,7 @@ function NewMessageModal({ open, onClose }: { open: boolean; onClose: () => void
         {people.map((c) => (
           <li key={c.id}>
             <button type="button" disabled={start.isPending} onClick={() => start.mutate(c.user.user_id)}
-              className="flex w-full items-center gap-3 rounded-[12px] px-2 py-2 text-left hover:bg-[#f6f9ff] disabled:opacity-60">
+              className="flex w-full items-center gap-3 rounded-[12px] px-2 py-2 text-left hover:bg-canvas-soft disabled:opacity-60">
               <Avatar src={c.user.avatar_url} name={c.user.full_name} size={36} />
               <span className="min-w-0">
                 <span className="block truncate text-[14px] font-semibold text-ink">{c.user.full_name}</span>
@@ -357,7 +357,7 @@ export default function MessagesPage() {
   }, [params.id, firstId, navigate])
 
   return (
-    <div className="bg-[#f6f9ff]">
+    <div className="bg-canvas-soft">
       <PageHero eyebrow="Conversas que abrem portas" title="Mensagens"
         subtitle="Conecte-se com recrutadores e mantenha suas oportunidades por perto."
         action={user?.role === 'CANDIDATE' ? <button type="button" onClick={() => setComposing(true)} className={`${PRIMARY_BTN} h-[44px] px-[28px]`}>Nova mensagem</button> : undefined} />

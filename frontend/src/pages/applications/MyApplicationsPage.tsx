@@ -27,7 +27,7 @@ const TAB_FILTER: Record<Tab, (s: ApplicationStatus) => boolean> = {
 function StatCard({ value, label, hint, tone }: { value: number | undefined; label: string; hint: string; tone: 'brand' | 'slate' | 'green' }) {
   return (
     <div className={`${CARD} flex flex-col gap-[10px] p-[16px] sm:flex-row sm:items-center sm:gap-[18px] sm:px-[24px] sm:py-[22px]`}>
-      <span className={clsx('text-[30px] font-extrabold leading-none tabular-nums', tone === 'brand' ? 'text-brand' : tone === 'green' ? 'text-[#13734d]' : 'text-[#4a5878]')}>
+      <span className={clsx('text-[30px] font-extrabold leading-none tabular-nums', tone === 'brand' ? 'text-brand' : tone === 'green' ? 'text-success-ink' : 'text-ink-soft')}>
         {value === undefined ? '–' : String(value).padStart(2, '0')}
       </span>
       <span>
@@ -49,9 +49,9 @@ function Stepper({ app }: { app: CandidateApplication }) {
         const green = current && (app.status === 'ENTREVISTA' || app.status === 'ACEITA')
         return (
           <li key={label} aria-current={current ? 'step' : undefined}>
-            <span className={clsx('block h-[4px] rounded-full', !done ? 'bg-[#e8eef8]' : closed ? 'bg-[#c6d0e3]' : 'bg-brand')} />
+            <span className={clsx('block h-[4px] rounded-full', !done ? 'bg-track' : closed ? 'bg-control' : 'bg-brand')} />
             <span className={clsx('mt-[8px] block truncate text-[12px]',
-              current ? clsx('font-semibold', green ? 'text-[#13734d]' : 'text-brand') : done && !closed ? 'text-brand' : 'text-muted')}>
+              current ? clsx('font-semibold', green ? 'text-success-ink' : 'text-brand') : done && !closed ? 'text-brand' : 'text-muted')}>
               {label}
             </span>
           </li>
@@ -91,7 +91,7 @@ function ApplicationCard({ app, onOpen }: { app: CandidateApplication; onOpen: (
         </p>
       </div>
       <div className={`mt-[16px] flex flex-wrap items-center justify-between gap-3 border-t ${LINE} pt-[14px]`}>
-        <p className={clsx('min-w-0 flex-1 text-[13px]', app.status === 'ENTREVISTA' || app.status === 'ACEITA' ? 'text-[#13734d]' : app.status === 'RECUSADA' ? 'text-[#b42318]' : 'text-muted')}>
+        <p className={clsx('min-w-0 flex-1 text-[13px]', app.status === 'ENTREVISTA' || app.status === 'ACEITA' ? 'text-success-ink' : app.status === 'RECUSADA' ? 'text-danger-ink' : 'text-muted')}>
           {note || STATUS_MESSAGE[app.status]}
         </p>
         <button type="button" onClick={onOpen} className={PILL_LINK}>Ver candidatura <ArrowRight className="size-4" /></button>
@@ -219,7 +219,7 @@ export default function MyApplicationsPage() {
   ]
 
   return (
-    <div className="bg-[#f6f9ff]">
+    <div className="bg-canvas-soft">
       <PageHero eyebrow="Cada passo conta na sua jornada" title="Minhas candidaturas"
         subtitle="Acompanhe seus processos seletivos e prepare-se para o próximo passo."
         action={<Link to="/vagas" className="inline-flex h-[44px] items-center gap-2 rounded-full bg-brand px-[28px] text-[15px] font-semibold text-white hover:bg-brand-hover">Explorar vagas <ArrowRight className="size-4" /></Link>} />
@@ -239,7 +239,7 @@ export default function MyApplicationsPage() {
                 <button key={t.value} role="tab" type="button" aria-selected={tab === t.value}
                   onClick={() => update({ aba: t.value === 'todas' ? null : t.value })}
                   className={clsx('h-[36px] flex-1 whitespace-nowrap rounded-[10px] px-4 text-[14px]', tab === t.value
-                    ? 'bg-[#eff4ff] font-semibold text-brand'
+                    ? 'bg-brand-soft font-semibold text-brand'
                     : 'font-medium text-muted hover:text-ink')}>
                   {t.label}{ready && ` (${counts[t.value]})`}
                 </button>
@@ -255,7 +255,7 @@ export default function MyApplicationsPage() {
               </label>
               <div className="relative sm:w-[240px]">
                 <select aria-label="Ordenar candidaturas" value={sort} onChange={(e) => update({ ordem: e.target.value === 'recent' ? null : e.target.value })}
-                  className={`h-[46px] w-full appearance-none rounded-[12px] border ${LINE} bg-white pl-[14px] pr-9 text-[14px] text-ink focus:border-brand focus:outline-none`}>
+                  className={`h-[46px] w-full appearance-none rounded-[12px] border ${LINE} bg-surface pl-[14px] pr-9 text-[14px] text-ink focus:border-brand focus:outline-none`}>
                   <option value="recent">Mais recentes primeiro</option>
                   <option value="oldest">Mais antigas primeiro</option>
                   <option value="updated">Atualizadas recentemente</option>

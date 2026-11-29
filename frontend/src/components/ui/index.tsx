@@ -16,7 +16,7 @@ type Size = 'sm' | 'md' | 'lg'
 const variants: Record<Variant, string> = {
   primary: 'bg-brand text-white hover:bg-brand-hover disabled:bg-brand/50',
   secondary: 'bg-brand-100 text-ink border border-brand-200 hover:bg-brand-200/60',
-  outline: 'border border-line bg-white text-ink hover:border-brand-200 hover:bg-brand-50',
+  outline: 'border border-line bg-surface text-ink hover:border-brand-200 hover:bg-brand-50',
   ghost: 'text-ink-soft hover:bg-brand-50 hover:text-brand',
   danger: 'bg-danger text-white hover:bg-danger/90',
 }
@@ -62,7 +62,7 @@ export function ButtonLink({ variant = 'primary', size = 'md', pill, className, 
 
 // -- Form fields ---------------------------------------------------------------------
 const controlBase =
-  'w-full rounded-[var(--radius-control)] border bg-white px-3.5 text-[15px] text-ink placeholder:text-subtle transition-colors focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/15 disabled:bg-canvas'
+  'w-full rounded-[var(--radius-control)] border bg-surface px-3.5 text-[15px] text-ink placeholder:text-subtle transition-colors focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/15 disabled:bg-canvas'
 
 interface FieldShellProps {
   label?: string
@@ -200,7 +200,7 @@ export function ChipGroup({ options, value, onChange, label }: {
               onClick={() => onChange(active ? value.filter((v) => v !== o.value) : [...value, o.value])}
               className={clsx(
                 'rounded-full border px-3.5 py-1.5 text-[13px] font-medium transition-colors',
-                active ? 'border-brand bg-brand text-white' : 'border-line bg-white text-ink-soft hover:border-brand-200 hover:bg-brand-50',
+                active ? 'border-brand bg-brand text-white' : 'border-line bg-surface text-ink-soft hover:border-brand-200 hover:bg-brand-50',
               )}
             >
               {o.label}
@@ -220,7 +220,7 @@ const tones: Record<Tone, string> = {
   success: 'bg-success-50 text-success border-success/20',
   warning: 'bg-warning-50 text-warning border-warning/20',
   danger: 'bg-danger-50 text-danger border-danger/20',
-  muted: 'bg-white text-muted border-line',
+  muted: 'bg-surface text-muted border-line',
 }
 
 export function Badge({ tone = 'neutral', children, className }: { tone?: Tone; children: ReactNode; className?: string }) {
@@ -245,7 +245,7 @@ export function Avatar({ src, name, size = 40, square = false, className }: {
   const style = { width: size, height: size, fontSize: Math.max(11, size * 0.36) }
   const shape = square ? 'rounded-[22%]' : 'rounded-full'
   if (src) {
-    return <img src={src} alt={name} loading="lazy" decoding="async" style={style} className={clsx('shrink-0 border border-line bg-white object-cover', shape, className)} />
+    return <img src={src} alt={name} loading="lazy" decoding="async" style={style} className={clsx('shrink-0 border border-line bg-surface object-cover', shape, className)} />
   }
   return (
     <span aria-label={name} role="img" style={style} className={clsx('inline-flex shrink-0 items-center justify-center bg-brand-100 font-semibold text-brand', shape, className)}>
@@ -330,8 +330,8 @@ export function Modal({ open, onClose, title, children, footer, size = 'md' }: {
   if (!open) return null
   const widths = { sm: 'max-w-md', md: 'max-w-xl', lg: 'max-w-3xl' }
   return createPortal(
-    <div className="fixed inset-0 z-50 flex items-end justify-center bg-ink/40 p-0 sm:items-center sm:p-4" onMouseDown={(e) => e.target === e.currentTarget && onClose()}>
-      <div ref={panel} role="dialog" aria-modal="true" aria-label={title} className={clsx('flex max-h-[92vh] w-full flex-col rounded-t-[20px] bg-white shadow-[var(--shadow-pop)] sm:rounded-[20px]', widths[size])}>
+    <div className="fixed inset-0 z-50 flex items-end justify-center bg-[#050b18]/55 p-0 sm:items-center sm:p-4" onMouseDown={(e) => e.target === e.currentTarget && onClose()}>
+      <div ref={panel} role="dialog" aria-modal="true" aria-label={title} className={clsx('flex max-h-[92vh] w-full flex-col rounded-t-[20px] bg-surface shadow-[var(--shadow-pop)] sm:rounded-[20px]', widths[size])}>
         <header className="flex items-center justify-between border-b border-line px-5 py-4">
           <h2 className="text-lg font-bold text-ink">{title}</h2>
           <button data-close type="button" onClick={onClose} className="rounded-full p-1.5 text-muted hover:bg-brand-50 hover:text-brand" aria-label="Fechar">

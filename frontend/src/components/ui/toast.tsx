@@ -31,7 +31,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
           <div
             key={t.id}
             className={clsx(
-              'pointer-events-auto flex w-full max-w-sm items-start gap-2.5 rounded-[14px] border bg-white px-4 py-3 text-sm shadow-[var(--shadow-pop)]',
+              'pointer-events-auto flex w-full max-w-sm items-start gap-2.5 rounded-[14px] border bg-surface px-4 py-3 text-sm shadow-[var(--shadow-pop)]',
               t.kind === 'success' ? 'border-success/30' : 'border-danger/30',
             )}
           >
