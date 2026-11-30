@@ -33,7 +33,7 @@ async function ensureCsrf(): Promise<void> {
 type Query = Record<string, string | number | boolean | undefined | null | (string | number)[]>
 
 export function buildUrl(path: string, query?: Query): string {
-  const url = path.startsWith('http') ? new URL(path) : new URL(`${BASE}${path}`)
+  const url = new URL(path.startsWith('http') ? path : `${BASE}${path}`, window.location.origin)
   if (query) {
     for (const [key, value] of Object.entries(query)) {
       if (value === undefined || value === null || value === '') continue
