@@ -1,7 +1,8 @@
 // Thin fetch wrapper for the Django REST API.
 // Session cookie auth + CSRF header; errors normalised into ApiError.
 
-const BASE = (import.meta.env.VITE_API_URL ?? 'http://localhost:8000/api').replace(/\/$/, '')
+// Without VITE_API_URL: the local Django in development, same-origin /api in production builds.
+const BASE = (import.meta.env.VITE_API_URL || (import.meta.env.DEV ? 'http://localhost:8000/api' : '/api')).replace(/\/$/, '')
 
 export class ApiError extends Error {
   status: number
