@@ -15,7 +15,7 @@ Plataforma profissional de vagas e recrutamento que conecta **candidatos** e **e
 | Backend | Python 3.13 · Django 5.2 · Django REST Framework 3.16 |
 | Banco de dados | PostgreSQL 17 no Supabase (com pgvector 0.8) |
 | Arquivos | Supabase Storage (bucket público para imagens, privado para documentos) |
-| Matching | `sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2` (local, CPU) + regras estruturadas |
+| Matching | `sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2` (local, CPU via ONNX Runtime) + regras estruturadas |
 
 O Django é o **único backend**: autenticação, permissões, regras de negócio, acesso ao banco (ORM) e
 autorização de arquivos. O React só conversa com a API REST do Django; ele nunca acessa o PostgreSQL nem usa
@@ -38,7 +38,7 @@ o cliente JavaScript do Supabase, e o `frontend/.env` não contém chaves do Sup
 
 - Python 3.12+ (testado com 3.13) e Node.js 20+ (testado com 22).
 - Um projeto Supabase próprio, com as credenciais em `backend/.env` (veja [docs/SUPABASE.md](docs/SUPABASE.md)).
-- ~1 GB livre em disco para o PyTorch (CPU) e o modelo de linguagem (baixado automaticamente na primeira execução).
+- ~600 MB livres em disco para as dependências e o modelo de linguagem (~470 MB, baixado automaticamente na primeira execução).
 
 ## Instalação
 
@@ -64,10 +64,6 @@ cd backend
 
 ```powershell
 python -m venv .venv
-```
-
-```powershell
-.venv\Scripts\python -m pip install torch --index-url https://download.pytorch.org/whl/cpu
 ```
 
 ```powershell

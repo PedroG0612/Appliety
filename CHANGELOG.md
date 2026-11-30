@@ -1,5 +1,13 @@
 # Histórico de versões
 
+## Não lançado
+
+- Matching: o modelo `paraphrase-multilingual-MiniLM-L12-v2` passa a rodar via ONNX Runtime (exportação oficial do modelo)
+  em vez de `sentence-transformers` + PyTorch. Os vetores são os mesmos (diferença máxima ~1e-7) e os embeddings já salvos
+  continuam válidos; o ambiente do backend cai de ~1,2 GB para algumas centenas de MB.
+- Configurações: quando o `DATABASE_URL` usa a porta 6543 (pooler de transação do Supabase), desativa prepared statements e
+  cursores do lado do servidor.
+
 ## v1.0.0 — Code Freeze (29/11/2026)
 
 Versão estável entregue. A partir dela o código está congelado: apenas correções de erros, publicadas como `v1.0.x`.

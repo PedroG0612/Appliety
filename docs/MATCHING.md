@@ -89,7 +89,7 @@ Casos especiais:
 | Licença | Apache-2.0 |
 | Idiomas | 50+, incluindo português; treinado para paráfrases (frases com mesmo sentido ficam próximas) |
 | Dimensão | 384 |
-| Tamanho / execução | ~470 MB; roda localmente em CPU via `sentence-transformers` + PyTorch (sem API paga) |
+| Tamanho / execução | ~470 MB; roda localmente em CPU via ONNX Runtime (exportação oficial `onnx/model.onnx`; mesmos vetores do `sentence-transformers`, sem PyTorch; sem API paga) |
 | Custo | ~10–30 ms por texto curto em CPU comum; os vetores são cacheados no banco |
 
 Alternativas avaliadas: `paraphrase-multilingual-mpnet-base-v2` (mais preciso, ~1,1 GB e ~3× mais lento — viável se houver
