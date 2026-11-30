@@ -1,0 +1,7 @@
+Olá, {{ name }}!
+
+Confirme seu e-mail na Appliety acessando o link abaixo:
+{{ link }}
+
+O link vale por {{ hours }} horas e só pode ser usado uma vez.
+Se você não criou esta conta, ignore esta mensagem.

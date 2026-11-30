@@ -1,0 +1,452 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Appliety — Documentação Técnica v1.0.0</title>
+<style>
+  @page { size: A4; margin: 18mm 16mm 18mm 16mm; }
+  :root { --brand: #0052dc; --ink: #071027; --muted: #536187; --line: #dee6f5; --soft: #eff4ff; }
+  * { box-sizing: border-box; }
+  body { font-family: "Inter", "Segoe UI", Arial, sans-serif; color: var(--ink); font-size: 10.5pt; line-height: 1.5; margin: 0; }
+  h1, h2, h3 { color: var(--ink); line-height: 1.25; }
+  h1 { font-size: 26pt; margin: 0; }
+  h2 { font-size: 16pt; margin: 26px 0 10px; padding-bottom: 6px; border-bottom: 2px solid var(--brand); break-after: avoid; }
+  h3 { font-size: 12.5pt; margin: 18px 0 6px; color: var(--brand); break-after: avoid; }
+  p { margin: 6px 0; }
+  code, pre { font-family: "Cascadia Code", Consolas, monospace; font-size: 9pt; }
+  code { background: var(--soft); padding: 1px 4px; border-radius: 4px; }
+  pre { background: #0f182b; color: #e8edf8; padding: 10px 12px; border-radius: 8px; white-space: pre-wrap; break-inside: avoid; }
+  pre code { background: none; padding: 0; color: inherit; }
+  pre.diagram { white-space: pre; font-size: 5.7pt; line-height: 1.35; break-inside: auto; overflow: hidden; }
+  pre.tree { white-space: pre; font-size: 8pt; break-inside: auto; }
+  table { width: 100%; border-collapse: collapse; margin: 8px 0 12px; font-size: 9.5pt; break-inside: auto; }
+  th, td { border: 1px solid var(--line); padding: 5px 7px; text-align: left; vertical-align: top; overflow-wrap: anywhere; }
+  th { background: var(--soft); color: var(--ink); }
+  tr { break-inside: avoid; }
+  ul, ol { margin: 6px 0; padding-left: 20px; }
+  li { margin: 2px 0; }
+  .muted { color: var(--muted); }
+  .cover { height: 232mm; display: flex; flex-direction: column; justify-content: space-between; break-after: page; }
+  .cover .brand { font-family: "Poppins", "Segoe UI", sans-serif; font-size: 40pt; font-weight: 700; color: var(--brand); letter-spacing: -1px; }
+  .cover .band { background: var(--brand); color: #fff; border-radius: 14px; padding: 22px 26px; }
+  .cover .band h1 { color: #fff; }
+  .cover table td { border: none; padding: 3px 0; font-size: 11pt; }
+  .tag { display: inline-block; background: var(--soft); color: var(--brand); border-radius: 999px; padding: 2px 10px; font-weight: 600; font-size: 9pt; }
+  .ok { color: #0f8a4f; font-weight: 700; }
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  figure { margin: 10px 0 14px; break-inside: avoid; }
+  figure img { width: 100%; max-height: 118mm; object-fit: cover; object-position: top; border: 1px solid var(--line); border-radius: 8px; }
+  figure.small img { max-height: 95mm; }
+  figure.phone img { width: auto; max-width: 70mm; max-height: 120mm; display: block; margin: 0 auto; object-fit: contain; }
+  figcaption { font-size: 9pt; color: var(--muted); margin-top: 4px; }
+  .toc li { margin: 3px 0; }
+  .note { background: var(--soft); border-left: 4px solid var(--brand); padding: 8px 12px; border-radius: 6px; margin: 10px 0; break-inside: avoid; }
+  .page-break { break-before: page; }
+</style>
+</head>
+<body>
+
+<!-- Capa -->
+<section class="cover">
+  <div>
+    <div class="brand">appliety</div>
+    <p class="muted" style="font-size:12pt;margin-top:4px">Plataforma de vagas e recrutamento com matching híbrido e explicável</p>
+  </div>
+  <div class="band">
+    <p style="margin:0;font-size:11pt;opacity:.85">Trabalho de Conclusão de Curso — SENAI</p>
+    <h1>Documentação Técnica</h1>
+    <p style="margin:6px 0 0;font-size:13pt">Versão estável <strong>v1.0.0</strong> — Code Freeze</p>
+  </div>
+  <table>
+    <tr><td style="width:42mm"><strong>Sistema</strong></td><td>Appliety</td></tr>
+    <tr><td><strong>Integrantes</strong></td><td>Pedro Garcia · Guilherme Coutinho · Daniel Vara · Guilherme Lima · Pedro Matos</td></tr>
+    <tr><td><strong>Versão</strong></td><td>v1.0.0 (tag Git <code>v1.0.0</code>)</td></tr>
+    <tr><td><strong>Repositório</strong></td><td>https://github.com/PedroG0612/Appliety</td></tr>
+    <tr><td><strong>Data</strong></td><td>{{DATA}}</td></tr>
+  </table>
+</section>
+
+<h2>Sumário</h2>
+<ol class="toc">
+  <li>Identificação e objetivo</li>
+  <li>Funcionalidades desenvolvidas</li>
+  <li>Tecnologias utilizadas</li>
+  <li>Arquitetura e estrutura de pastas</li>
+  <li>Banco de dados: modelos, tabelas e relacionamentos</li>
+  <li>Principais módulos e recursos</li>
+  <li>Instalação e execução (passo a passo)</li>
+  <li>Bibliotecas e pacotes necessários</li>
+  <li>Testes executados e resultados</li>
+  <li>Evidências (capturas de tela)</li>
+  <li>Code Freeze, versão final e repositório</li>
+  <li>Limitações conhecidas</li>
+</ol>
+
+<!-- 1 -->
+<h2>1. Identificação e objetivo</h2>
+<table>
+  <tr><th style="width:38mm">Nome do sistema</th><td>Appliety</td></tr>
+  <tr><th>Integrantes</th><td>Pedro Garcia, Guilherme Coutinho, Daniel Vara, Guilherme Lima e Pedro Matos</td></tr>
+  <tr><th>Tipo</th><td>Aplicação web (backend Django + frontend React) com banco PostgreSQL no Supabase</td></tr>
+</table>
+<p><strong>Objetivo.</strong> O Appliety é uma plataforma profissional de vagas e recrutamento que conecta
+<strong>candidatos</strong> e <strong>empresas</strong> por meio de um <strong>sistema híbrido e explicável de compatibilidade</strong>
+(<em>matching</em>). Em vez de depender só de palavras-chave, o sistema combina regras estruturadas (habilidades, experiência,
+formação, preferências) com similaridade semântica de texto em português, e mostra <em>por que</em> cada vaga ou candidato foi
+recomendado. Além disso, oferece recursos de rede profissional — perfil, publicações, conexões, mensagens e notificações — e um
+painel administrativo com verificação manual de empresas.</p>
+<p><strong>Público.</strong> Candidatos em busca de oportunidades, empresas recrutadoras (com CNPJ verificado) e administradores
+da plataforma.</p>
+
+<!-- 2 -->
+<h2>2. Funcionalidades desenvolvidas</h2>
+<h3>Contas e segurança</h3>
+<ul>
+  <li>Cadastro de candidato e de empresa, login por sessão, confirmação de e-mail e redefinição de senha por link com token.</li>
+  <li>Limite de tentativas (<em>rate limiting</em>) em login, cadastro, redefinição de senha, mensagens e demais rotas.</li>
+  <li>Configurações da conta: alterar senha, privacidade (visibilidade do perfil e recomendações) e exclusão definitiva da conta.</li>
+  <li>Tema claro, escuro ou do sistema, com preferência salva.</li>
+</ul>
+<h3>Candidatos</h3>
+<ul>
+  <li>Perfil completo: foto, capa, título, sobre, habilidades com nível, experiências, formação, certificações, idiomas, currículo em PDF, interesses, objetivos e preferências (modelo de trabalho, contrato, local, salário, áreas); indicador de completude.</li>
+  <li>Busca de vagas com filtros (modelo de trabalho, contrato, nível, área, data, faixa salarial, localização), ordenação por relevância, data ou salário, vagas recomendadas e vagas salvas.</li>
+  <li>Candidatura com carta de apresentação, acompanhamento por etapas (enviada → em análise → entrevista → contratação), histórico e retirada.</li>
+  <li>Recomendações automáticas com nota de compatibilidade e explicação por dimensão.</li>
+</ul>
+<h3>Empresas (recrutadores)</h3>
+<ul>
+  <li>Perfil da empresa e <strong>verificação</strong> por CNPJ: consulta à BrasilAPI, comparação de dados e do quadro societário (QSA), envio de documentos — com aprovação sempre <strong>manual</strong> por um administrador.</li>
+  <li>Criação, edição, publicação e encerramento de vagas (só empresas verificadas publicam).</li>
+  <li>Painel de recrutamento: candidaturas por vaga, mudança de etapa com observação, candidatos recomendados pelo matching.</li>
+</ul>
+<h3>Rede profissional</h3>
+<ul>
+  <li>Feed com publicações (texto e imagem), curtidas e comentários.</li>
+  <li>Conexões: convites, aceitar/ignorar, sugestões por habilidades em comum, busca de pessoas.</li>
+  <li>Mensagens privadas entre conexões e entre empresa e candidato, com indicador de não lidas.</li>
+  <li>Notificações por categoria, marcação de lidas e preferências do que receber.</li>
+</ul>
+<h3>Administração</h3>
+<ul>
+  <li>Visão geral com indicadores, gestão de usuários (suspensão), análise de verificações, moderação de vagas e denúncias.</li>
+  <li>Ajuste dos pesos do matching e reprocessamento das recomendações.</li>
+  <li>Relatórios exportáveis em <strong>PDF</strong> e <strong>Excel</strong>; registro de auditoria das ações administrativas.</li>
+</ul>
+
+<!-- 3 -->
+<h2>3. Tecnologias utilizadas</h2>
+<table>
+  <tr><th style="width:38mm">Área</th><th>Tecnologia</th><th>Uso no projeto</th></tr>
+  <tr><td>Linguagem (backend)</td><td>Python 3.13</td><td>Toda a lógica de servidor, matching e comandos</td></tr>
+  <tr><td>Framework web</td><td>Django 5.2 + Django REST Framework 3.16</td><td>Modelos/ORM, migrações, autenticação por sessão, permissões, API REST, e-mails, comandos de gestão</td></tr>
+  <tr><td>Banco de dados</td><td>PostgreSQL 17 (Supabase) + pgvector 0.8</td><td>Dados da aplicação; vetores de <em>embeddings</em> com índice HNSW; Row Level Security em todas as tabelas</td></tr>
+  <tr><td>Armazenamento</td><td>Supabase Storage</td><td>Imagens (bucket público) e documentos/currículos (bucket privado, acesso só via URL assinada gerada pelo Django)</td></tr>
+  <tr><td>IA / matching</td><td>sentence-transformers (<code>paraphrase-multilingual-MiniLM-L12-v2</code>), scikit-learn, NumPy</td><td>Similaridade semântica em português, executada localmente (CPU)</td></tr>
+  <tr><td>HTML</td><td>HTML5 (JSX) e templates Django</td><td>Estrutura das páginas e e-mails HTML transacionais</td></tr>
+  <tr><td>CSS</td><td>Tailwind CSS 4 (tokens de design próprios)</td><td>Identidade visual, layout responsivo, tema claro/escuro</td></tr>
+  <tr><td>JavaScript</td><td>TypeScript 5.8 + React 19, Vite 6</td><td>Interface (SPA), roteamento (React Router 7), cache de dados (TanStack Query)</td></tr>
+  <tr><td>Relatórios</td><td>ReportLab, openpyxl</td><td>Exportações PDF e Excel do painel administrativo</td></tr>
+  <tr><td>Integração externa</td><td>BrasilAPI</td><td>Consulta pública de CNPJ e QSA na verificação de empresas</td></tr>
+  <tr><td>Testes</td><td>pytest + pytest-django; Vitest + Testing Library</td><td>Testes automatizados do backend e do frontend</td></tr>
+  <tr><td>Ferramentas</td><td>Git/GitHub, ESLint, Figma, VS Code</td><td>Versionamento, qualidade de código, protótipos de interface</td></tr>
+</table>
+
+<!-- 4 -->
+<h2>4. Arquitetura e estrutura de pastas</h2>
+<p>O <strong>Django é o único backend</strong>: autenticação, permissões, regras de negócio, acesso ao banco e autorização de
+arquivos. O React conversa apenas com a API REST do Django (sessão em cookie HttpOnly + token CSRF); ele nunca acessa o
+PostgreSQL diretamente nem usa o cliente JavaScript do Supabase.</p>
+<pre class="diagram" style="font-size:8.5pt"><code>Navegador — React + TypeScript (SPA)
+   │  HTTPS/JSON · sessão em cookie HttpOnly + token CSRF
+   ▼
+Django 5.2 + Django REST Framework
+   ├── ORM ──────────────────────────────▶ PostgreSQL 17 + pgvector (Supabase)
+   ├── REST, chave secreta só no servidor ─▶ Supabase Storage (bucket público e privado)
+   └── HTTPS ────────────────────────────▶ BrasilAPI (consulta de CNPJ)</code></pre>
+<pre class="tree"><code>Appliety/
+├── README.md                 visão geral, instalação e execução
+├── CHANGELOG.md              histórico de versões (v1.0.0 = Code Freeze)
+├── docs/                     documentação técnica, evidências e guias
+├── backend/                  projeto Django
+│   ├── manage.py
+│   ├── requirements.txt
+│   ├── .env.example          variáveis de ambiente (sem segredos)
+│   ├── config/               settings (com validação do .env), urls, settings de teste
+│   ├── templates/emails/     e-mails HTML + texto
+│   └── apps/                 aplicações Django (uma por domínio)
+│       ├── core/             habilidades, Storage, permissões, throttles, comandos de gestão
+│       ├── accounts/         usuário, tokens de e-mail/senha, autenticação
+│       ├── profiles/         perfil do candidato e suas seções
+│       ├── companies/        empresas e verificação (BrasilAPI, QSA, documentos)
+│       ├── jobs/             vagas, candidaturas, histórico, vagas salvas
+│       ├── matching/         embeddings, pontuação, motor, fila, recomendações
+│       ├── social/           publicações, curtidas, comentários, conexões
+│       ├── messaging/        conversas e mensagens
+│       ├── notifications/    notificações e preferências
+│       └── moderation/       painel admin, denúncias, exportações, auditoria
+└── frontend/                 aplicação React (Vite)
+    ├── index.html
+    ├── package.json
+    └── src/
+        ├── auth/             contexto de sessão e guardas de rota
+        ├── components/       ui (design system), layout, jobs, match, feed, journey
+        ├── pages/            uma pasta por área (landing, auth, feed, jobs, applications,
+        │                     messages, connections, notifications, profile, company,
+        │                     recruiter, admin, settings, info)
+        ├── lib/              cliente da API, hooks, formatação, opções, tema
+        ├── types/            tipos TypeScript espelhando os serializers
+        └── test/             testes do frontend</code></pre>
+<p>Cada app Django segue a mesma organização: <code>models.py</code> (dados), <code>serializers.py</code> (validação e formato
+JSON), <code>views.py</code> (endpoints), <code>services.py</code> (regras de negócio reutilizáveis), <code>signals.py</code>
+quando há efeitos automáticos, <code>migrations/</code> e <code>tests/</code>.</p>
+
+<!-- 5 -->
+<h2>5. Banco de dados: modelos, tabelas e relacionamentos</h2>
+<p>O esquema é definido <strong>exclusivamente</strong> pelos <em>models</em> e migrações do Django (28 migrações, 36 modelos
+próprios, 45 tabelas no total contando as do Django). O Row Level Security fica ativo em todas as tabelas, e só o Django — com
+credenciais de servidor — acessa os dados.</p>
+<h3>Relacionamentos</h3>
+<table style="table-layout:fixed"><tr><th style="width:30%">Tabela</th><th style="width:31%">Relaciona-se com</th><th style="width:9%">Card.</th><th style="width:30%">Significado</th></tr>
+<tr><td><code>accounts_user</code></td><td><code>profiles_candidateprofile</code></td><td>1:1</td><td>perfil do candidato</td></tr>
+<tr><td><code>accounts_user</code></td><td><code>companies_companyprofile</code></td><td>1:1</td><td>perfil da empresa</td></tr>
+<tr><td><code>accounts_user</code></td><td><code>accounts_accounttoken</code></td><td>1:N</td><td>tokens de confirmação e redefinição</td></tr>
+<tr><td><code>profiles_candidateprofile</code></td><td><code>candidateskill · experience · education · certification · language</code></td><td>1:N</td><td>seções do perfil</td></tr>
+<tr><td><code>profiles_candidateskill / jobs_jobskill</code></td><td><code>core_skill</code></td><td>N:1</td><td>habilidade normalizada (com sinônimos em core_skillalias)</td></tr>
+<tr><td><code>companies_companyprofile</code></td><td><code>jobs_job</code></td><td>1:N</td><td>vagas da empresa</td></tr>
+<tr><td><code>companies_companyprofile</code></td><td><code>companies_companyverification</code></td><td>1:1</td><td>verificação (documentos e revisões 1:N)</td></tr>
+<tr><td><code>jobs_job</code></td><td><code>jobs_jobskill</code></td><td>1:N</td><td>habilidades exigidas/desejáveis</td></tr>
+<tr><td><code>profiles_candidateprofile ↔ jobs_job</code></td><td><code>jobs_application</code></td><td>N:N</td><td>candidatura (única por par), com histórico 1:N</td></tr>
+<tr><td><code>profiles_candidateprofile ↔ jobs_job</code></td><td><code>jobs_savedjob</code></td><td>N:N</td><td>vagas salvas</td></tr>
+<tr><td><code>profiles_candidateprofile ↔ jobs_job</code></td><td><code>matching_matchresult</code></td><td>N:N</td><td>nota, cobertura e explicação do matching</td></tr>
+<tr><td><code>profiles_candidateprofile / jobs_job</code></td><td><code>matching_candidateembedding / matching_jobembedding</code></td><td>1:1</td><td>vetores semânticos (pgvector)</td></tr>
+<tr><td><code>accounts_user</code></td><td><code>social_post</code></td><td>1:N</td><td>publicações (comentários e curtidas 1:N)</td></tr>
+<tr><td><code>accounts_user ↔ accounts_user</code></td><td><code>social_connection</code></td><td>N:N</td><td>conexões (solicitante e destinatário)</td></tr>
+<tr><td><code>accounts_user ↔ messaging_conversation</code></td><td><code>messaging_conversationparticipant</code></td><td>N:N</td><td>participantes; mensagens 1:N por conversa</td></tr>
+<tr><td><code>accounts_user</code></td><td><code>notifications_notification</code></td><td>1:N</td><td>notificações</td></tr>
+<tr><td><code>accounts_user</code></td><td><code>notifications_notificationpreference</code></td><td>1:1</td><td>preferências por categoria</td></tr>
+<tr><td><code>accounts_user</code></td><td><code>moderation_report · moderation_adminactionlog</code></td><td>1:N</td><td>denúncias e auditoria do admin</td></tr>
+</table>
+<p class="muted">Tabelas de apoio: <code>companies_cnpjlookup</code> (cache da BrasilAPI), <code>matching_matchingconfig</code> (pesos) e <code>matching_matchingtask</code> (fila de recálculo).</p>
+<h3>Principais tabelas</h3>
+<table>
+  <tr><th style="width:52mm">Tabela</th><th>Conteúdo</th><th style="width:52mm">Restrições relevantes</th></tr>
+  <tr><td><code>accounts_user</code></td><td>e-mail (login), papel (candidato/empresa/admin), ativo, e-mail confirmado, conta de demonstração</td><td>e-mail único</td></tr>
+  <tr><td><code>accounts_accounttoken</code></td><td>tokens de confirmação e redefinição (apenas o hash SHA-256), validade, uso</td><td>hash único</td></tr>
+  <tr><td><code>profiles_candidateprofile</code></td><td>dados do candidato, caminhos de foto/capa/currículo no Storage, preferências, visibilidade</td><td>1:1 com usuário</td></tr>
+  <tr><td><code>profiles_candidateskill</code>, <code>experience</code>, <code>education</code>, <code>certification</code>, <code>language</code></td><td>seções do perfil</td><td>habilidade única por perfil</td></tr>
+  <tr><td><code>core_skill</code>, <code>core_skillalias</code></td><td>taxonomia de habilidades, sinônimos e tecnologias relacionadas</td><td>slug e alias únicos</td></tr>
+  <tr><td><code>companies_companyprofile</code></td><td>dados da empresa, CNPJ, status de verificação</td><td>CNPJ único</td></tr>
+  <tr><td><code>companies_companyverification</code> e documentos/revisões</td><td>resultado da BrasilAPI, comparação, QSA, documentos (bucket privado), decisões do admin</td><td>1:1 com empresa</td></tr>
+  <tr><td><code>jobs_job</code>, <code>jobs_jobskill</code></td><td>vagas (descrição, área, nível, contrato, modelo, local, salário, requisitos) e habilidades exigidas/desejáveis</td><td>CHECK salário máx ≥ mín; índices de busca</td></tr>
+  <tr><td><code>jobs_application</code>, <code>jobs_applicationstatushistory</code></td><td>candidaturas, etapa, carta, cópia do currículo e histórico de mudanças</td><td><strong>único (vaga, candidato)</strong></td></tr>
+  <tr><td><code>jobs_savedjob</code></td><td>vagas salvas</td><td>único (candidato, vaga)</td></tr>
+  <tr><td><code>matching_*</code></td><td>embeddings (<code>vector(384)</code>), resultados (nota, cobertura, explicação), configuração de pesos e fila de recálculo</td><td>índice HNSW; resultado único por par</td></tr>
+  <tr><td><code>social_*</code></td><td>publicações, comentários, curtidas e conexões</td><td>curtida única; conexão única por par</td></tr>
+  <tr><td><code>messaging_*</code></td><td>conversas, participantes e mensagens</td><td>conversa única por par</td></tr>
+  <tr><td><code>notifications_*</code></td><td>notificações e preferências por categoria</td><td>1:1 preferência por usuário</td></tr>
+  <tr><td><code>moderation_*</code></td><td>denúncias e registro de auditoria do admin</td><td>denúncia aberta única por alvo</td></tr>
+</table>
+
+<!-- 6 -->
+<h2>6. Principais módulos e recursos</h2>
+<h3>Matching híbrido e explicável (<code>apps/matching</code>)</h3>
+<p>Calcula a compatibilidade entre cada candidato e cada vaga em seis dimensões com pesos configuráveis:</p>
+<table>
+  <tr><th>Dimensão</th><th>Peso</th><th>Como é avaliada</th></tr>
+  <tr><td>Habilidades técnicas</td><td>30%</td><td>essenciais e desejáveis, nível declarado e tecnologias relacionadas</td></tr>
+  <tr><td>Experiência</td><td>20%</td><td>relevância dos cargos (semântica) + anos de experiência × senioridade</td></tr>
+  <tr><td>Responsabilidades</td><td>15%</td><td>similaridade semântica entre o que a pessoa fez e o que a vaga pede</td></tr>
+  <tr><td>Preferências</td><td>15%</td><td>modelo de trabalho, local, contrato, salário e áreas declaradas</td></tr>
+  <tr><td>Formação e certificações</td><td>10%</td><td>só quando a vaga exige</td></tr>
+  <tr><td>Carreira</td><td>10%</td><td>interesses e objetivos × título e área da vaga</td></tr>
+</table>
+<pre><code>nota      = Σ pesoᵢ·notaᵢ / Σ pesoᵢ                 (dimensões avaliadas)
+cobertura = peso avaliado / (peso avaliado + peso sem informação do candidato)
+ranking   = nota × (0,7 + 0,3 × cobertura)</code></pre>
+<p>Informação ausente não conta como incompatibilidade: é excluída e reduz a <em>cobertura</em>. Uma vaga só é recomendada com
+nota ≥ 0,35 e cobertura ≥ 0,45. As recomendações são recalculadas automaticamente (fila persistente processada em segundo plano)
+sempre que um perfil ou uma vaga muda. O matching apenas recomenda: nunca aprova nem recusa candidaturas.</p>
+<h3>Verificação de empresas (<code>apps/companies</code>)</h3>
+<p>Consulta o CNPJ na BrasilAPI, compara razão social, nome fantasia e situação cadastral, confere o representante no quadro
+societário e recebe documentos no bucket privado. O resultado automático é apenas evidência: <strong>a aprovação é sempre manual</strong>.</p>
+<h3>Arquivos com segurança (<code>apps/core/storage.py</code>)</h3>
+<p>Uploads são validados (tipo real, tamanho, dimensões) e convertidos; imagens vão para o bucket público e documentos/currículos
+para o privado, acessíveis apenas por URL assinada temporária emitida pelo Django para quem tem permissão.</p>
+<h3>Candidaturas, rede e notificações</h3>
+<p>Serviços centralizados (<code>services.py</code>) garantem as regras (sem candidatura duplicada, só empresas verificadas
+publicam, mensagens só entre conexões ou partes de um processo) e geram notificações reais para cada evento, respeitando as
+preferências do usuário.</p>
+<h3>Painel administrativo e relatórios (<code>apps/moderation</code>)</h3>
+<p>Indicadores, gestão de usuários, verificações, vagas, candidaturas, denúncias e pesos do matching; exportação PDF (ReportLab)
+e Excel (openpyxl); toda ação administrativa fica registrada na auditoria.</p>
+<h3>Interface (<code>frontend/src</code>)</h3>
+<p>SPA em React com design system próprio (componentes em <code>components/ui</code>), páginas responsivas desenhadas a partir
+dos protótipos no Figma, tema claro/escuro por tokens de cor e carregamento sob demanda das rotas.</p>
+
+<!-- 7 -->
+<h2>7. Instalação e execução (passo a passo)</h2>
+<p><strong>Pré-requisitos:</strong> Python 3.12+ (testado com 3.13), Node.js 20+ (testado com 22), Git, um projeto no Supabase
+e cerca de 1 GB livre para o PyTorch (CPU) e o modelo de linguagem.</p>
+<ol>
+  <li><strong>Clonar o repositório</strong>
+<pre><code>git clone https://github.com/PedroG0612/Appliety.git
+cd Appliety
+git checkout v1.0.0</code></pre></li>
+  <li><strong>Configurar as variáveis de ambiente</strong> — copiar os exemplos e preencher <code>backend/.env</code> com os dados do Supabase
+  (conexão do <em>Session pooler</em>, URL e chave secreta do Storage, chave do Django, e-mail). Cada variável está comentada no exemplo;
+  o Django valida o arquivo ao iniciar e aponta o que falta, sem exibir valores.
+<pre><code>Copy-Item backend/.env.example backend/.env
+Copy-Item frontend/.env.example frontend/.env</code></pre></li>
+  <li><strong>Backend</strong>
+<pre><code>cd backend
+python -m venv .venv
+.venv\Scripts\python -m pip install torch --index-url https://download.pytorch.org/whl/cpu
+.venv\Scripts\python -m pip install -r requirements.txt
+.venv\Scripts\python manage.py migrate
+.venv\Scripts\python manage.py setup_storage
+.venv\Scripts\python manage.py check_supabase</code></pre>
+  <code>migrate</code> cria as tabelas, habilita o pgvector, carrega a taxonomia de habilidades e ativa o RLS;
+  <code>setup_storage</code> cria os buckets; <code>check_supabase</code> testa banco, pgvector, RLS e Storage.</li>
+  <li><strong>Dados de demonstração (opcional)</strong> — cria candidatos, empresas fictícias, vagas, publicações, conexões,
+  mensagens, candidaturas e recomendações calculadas pelo algoritmo real (idempotente):
+<pre><code>.venv\Scripts\python manage.py setup_demo_accounts</code></pre></li>
+  <li><strong>Frontend</strong>
+<pre><code>cd ..\frontend
+npm install</code></pre></li>
+  <li><strong>Executar</strong> (dois terminais, a partir da raiz do projeto) e acessar <code>http://localhost:5173</code>:
+<pre><code>backend\.venv\Scripts\python backend\manage.py runserver 127.0.0.1:8000
+npm --prefix frontend run dev</code></pre></li>
+</ol>
+<div class="note">Com <code>EMAIL_BACKEND=django.core.mail.backends.console.EmailBackend</code>, os e-mails de confirmação e de
+redefinição de senha aparecem no terminal do Django. Para envio real, basta configurar SMTP no <code>.env</code>.</div>
+
+<!-- 8 -->
+<h2>8. Bibliotecas e pacotes necessários</h2>
+<div class="grid2">
+<div>
+<h3>Backend (<code>backend/requirements.txt</code>)</h3>
+<table>
+  <tr><th>Pacote</th><th>Versão</th></tr>
+  <tr><td>Django</td><td>5.2.8</td></tr>
+  <tr><td>djangorestframework</td><td>3.16.1</td></tr>
+  <tr><td>django-cors-headers</td><td>4.9.0</td></tr>
+  <tr><td>psycopg[binary]</td><td>3.2.12</td></tr>
+  <tr><td>dj-database-url</td><td>3.0.1</td></tr>
+  <tr><td>python-dotenv</td><td>1.2.1</td></tr>
+  <tr><td>requests</td><td>2.32.5</td></tr>
+  <tr><td>Pillow</td><td>12.0.0</td></tr>
+  <tr><td>pgvector</td><td>0.4.1</td></tr>
+  <tr><td>numpy</td><td>2.3.4</td></tr>
+  <tr><td>scikit-learn</td><td>1.7.2</td></tr>
+  <tr><td>sentence-transformers</td><td>5.1.2</td></tr>
+  <tr><td>torch (CPU)</td><td>instalado à parte</td></tr>
+  <tr><td>reportlab</td><td>4.4.4</td></tr>
+  <tr><td>openpyxl</td><td>3.1.5</td></tr>
+  <tr><td>pytest / pytest-django</td><td>8.4.2 / 4.11.1</td></tr>
+</table>
+</div>
+<div>
+<h3>Frontend (<code>frontend/package.json</code>)</h3>
+<table>
+  <tr><th>Pacote</th><th>Versão</th></tr>
+  <tr><td>react / react-dom</td><td>19.1</td></tr>
+  <tr><td>react-router-dom</td><td>7.18</td></tr>
+  <tr><td>@tanstack/react-query</td><td>5.108</td></tr>
+  <tr><td>lucide-react (ícones)</td><td>0.511</td></tr>
+  <tr><td>clsx</td><td>2.1</td></tr>
+  <tr><td>typescript</td><td>5.8</td></tr>
+  <tr><td>vite / @vitejs/plugin-react</td><td>6.3 / 4.4</td></tr>
+  <tr><td>tailwindcss / @tailwindcss/vite</td><td>4.3</td></tr>
+  <tr><td>vitest / jsdom</td><td>3.2 / 26.1</td></tr>
+  <tr><td>@testing-library/react, jest-dom, user-event</td><td>16.3 / 6.9 / 14.6</td></tr>
+  <tr><td>eslint + typescript-eslint + plugins React</td><td>9.25 / 8.30</td></tr>
+</table>
+</div>
+</div>
+
+<!-- 9 -->
+<h2 class="page-break">9. Testes executados e resultados</h2>
+<p>Todos os testes foram executados na versão de Code Freeze, em {{DATA}}. As saídas completas estão em
+<code>docs/evidencias/</code>.</p>
+<table>
+  <tr><th>Verificação</th><th>Comando</th><th>Resultado</th></tr>
+  <tr><td>Testes automatizados do backend</td><td><code>python -m pytest -v</code></td><td class="ok">{{BACK_RESULT}}</td></tr>
+  <tr><td>Testes automatizados do frontend</td><td><code>npx vitest run</code></td><td class="ok">14 testes em 7 arquivos — todos passaram</td></tr>
+  <tr><td>Checagem de tipos (TypeScript)</td><td><code>npx tsc -b --noEmit</code></td><td class="ok">sem erros</td></tr>
+  <tr><td>Análise estática (ESLint)</td><td><code>npx eslint src</code></td><td>0 erros; 14 avisos de <em>fast refresh</em> (só afetam o recarregamento em desenvolvimento)</td></tr>
+  <tr><td>Build de produção</td><td><code>npm run build</code></td><td class="ok">concluído com sucesso</td></tr>
+  <tr><td>Checagem do Django</td><td><code>manage.py check</code></td><td class="ok">nenhum problema</td></tr>
+  <tr><td>Migrações</td><td><code>makemigrations --check</code> · <code>showmigrations</code></td><td class="ok">nenhuma alteração pendente; 28 aplicadas, 0 pendentes</td></tr>
+  <tr><td>Integração com o banco e o Storage</td><td><code>manage.py check_supabase</code></td><td class="ok">11 de 11 verificações OK</td></tr>
+</table>
+
+<h3>Testes do backend por módulo</h3>
+{{BACK_TABLE}}
+<p>Os testes do backend usam um banco temporário (<code>appliety_test</code>) no mesmo servidor PostgreSQL — os dados reais não
+são tocados —, Storage em memória e o modelo semântico real. Os marcados como <code>supabase</code> exercitam o Supabase real
+(banco, pgvector, RLS e Storage) e limpam o que criam.</p>
+
+<h3>O que os testes cobrem</h3>
+<ul>
+  <li><strong>Autenticação e segurança:</strong> cadastro, confirmação de e-mail, login/logout, redefinição de senha, limites de tentativas, CSRF, permissões por papel.</li>
+  <li><strong>Perfis e arquivos:</strong> validação de uploads (tipo real, tamanho), currículo privado com URL assinada, regras de visibilidade.</li>
+  <li><strong>Empresas:</strong> verificação com BrasilAPI simulada, QSA, documentos, aprovação manual e auditoria.</li>
+  <li><strong>Vagas e candidaturas:</strong> criação/publicação, busca e filtros (inclusive faixa salarial), candidatura única, mudança de etapa, histórico, retirada.</li>
+  <li><strong>Matching:</strong> cálculo por dimensão, cobertura, limiares, fila e recálculo automático, consistência entre execuções.</li>
+  <li><strong>Rede, mensagens e notificações:</strong> conexões, conversas, não lidas, categorias e preferências de notificação.</li>
+  <li><strong>Desempenho:</strong> número fixo de consultas ao banco nas listagens principais (sem N+1).</li>
+  <li><strong>Frontend:</strong> login e guardas de rota, cliente da API, formatação, busca de vagas, candidaturas, notificações e exibição do matching.</li>
+</ul>
+
+<h3>Validação manual</h3>
+<p>Além dos testes automatizados, os fluxos principais foram percorridos no navegador com as contas de demonstração — candidato,
+empresa e administrador —, em desktop e celular e nos temas claro e escuro: cadastro e confirmação de e-mail, edição de perfil,
+recomendações, candidatura, mudança de etapa pelo recrutador, verificação de empresa pelo admin, exportações, mensagens,
+conexões e notificações.</p>
+
+<!-- 10 -->
+<h2 class="page-break">10. Evidências (capturas de tela)</h2>
+<p class="muted">Capturas da versão v1.0.0 com os dados de demonstração (empresas e pessoas fictícias). Arquivos em tamanho
+original em <code>docs/evidencias/telas/</code>.</p>
+{{FIGURES}}
+
+<!-- 11 -->
+<h2 class="page-break">11. Code Freeze, versão final e repositório</h2>
+<table>
+  <tr><th style="width:48mm">Versão estável</th><td><strong>v1.0.0</strong> — tag anotada <code>v1.0.0</code> no Git</td></tr>
+  <tr><th>Commit do código</th><td><code>{{COMMIT}}</code> (branch <code>main</code>; a tag <code>v1.0.0</code> aponta para o commit seguinte, que adiciona este PDF)</td></tr>
+  <tr><th>Repositório</th><td>https://github.com/PedroG0612/Appliety</td></tr>
+  <tr><th>Data do congelamento</th><td>{{DATA}}</td></tr>
+  <tr><th>Histórico de mudanças</th><td><code>CHANGELOG.md</code></td></tr>
+</table>
+<p>A partir desta versão o código está <strong>congelado</strong>: não serão implementadas novas funcionalidades. Eventuais ajustes
+se limitam a correções de erros e serão publicados como versões de correção (<code>v1.0.1</code>, <code>v1.0.2</code>…),
+mantendo a <code>v1.0.0</code> como a versão de referência da entrega.</p>
+<p><strong>Checklist do Code Freeze</strong></p>
+<ul>
+  <li>✔ Funcionalidades propostas finalizadas (seção 2).</li>
+  <li>✔ Erros identificados corrigidos — entre os últimos: limite de conexões do banco no servidor de desenvolvimento, condição de corrida no recálculo do matching e notas enganosas para perfis vazios.</li>
+  <li>✔ Testes de funcionamento executados e aprovados (seção 9).</li>
+  <li>✔ Integração com o banco verificada (<code>check_supabase</code>, migrações sem pendências).</li>
+  <li>✔ Código organizado: sem código de depuração, sem arquivos temporários, segredos fora do repositório (<code>.env</code> no <code>.gitignore</code>).</li>
+  <li>✔ Repositório GitHub atualizado com a versão final e a tag <code>v1.0.0</code>.</li>
+</ul>
+<p><strong>Para obter exatamente a versão entregue:</strong></p>
+<pre><code>git clone https://github.com/PedroG0612/Appliety.git
+cd Appliety
+git checkout v1.0.0</code></pre>
+
+<!-- 12 -->
+<h2>12. Limitações conhecidas</h2>
+<ul>
+  <li>Os pesos e limiares do matching são valores iniciais de projeto e devem ser calibrados com dados reais de uso.</li>
+  <li>Mensagens usam consulta periódica (<em>polling</em>, 5 s), não WebSocket.</li>
+  <li>Compartilhamento (repost) de publicações não foi implementado.</li>
+  <li>A verificação de empresas depende de análise humana por definição; a BrasilAPI é apenas evidência preliminar.</li>
+  <li>O banco no Supabase fica nos EUA; um projeto na região de São Paulo reduziria a latência (~200 ms por consulta).</li>
+  <li>A faixa de logotipos de grandes empresas na página inicial segue o protótipo e é ilustrativa; não representa parcerias reais.</li>
+</ul>
+
+</body>
+</html>

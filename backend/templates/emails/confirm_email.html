@@ -1,0 +1,6 @@
+{% extends "emails/base.html" %}{% block content %}
+<p>Olá, {{ name }}!</p>
+<p>Confirme seu endereço de e-mail para ativar todos os recursos da Appliety.</p>
+<p style="margin:28px 0"><a href="{{ link }}" style="background:#0052dc;color:#fff;text-decoration:none;padding:14px 24px;border-radius:24px;font-weight:600">Confirmar e-mail</a></p>
+<p style="color:#536187;font-size:14px">O link vale por {{ hours }} horas e só pode ser usado uma vez. Se você não criou esta conta, ignore esta mensagem.</p>
+{% endblock %}
