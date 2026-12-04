@@ -1,6 +1,7 @@
 """Django settings for Appliety. All configuration comes from backend/.env."""
 from __future__ import annotations
 
+import os
 import sys
 from datetime import timedelta
 
@@ -78,6 +79,12 @@ if str(DATABASES["default"].get("PORT")) == "6543":
 # would be left open by finished threads until the Supabase session pooler runs out of
 # clients (EMAXCONNSESSION). Close them at the end of each request under runserver.
 if len(sys.argv) > 1 and sys.argv[1] == "runserver":
+    DATABASES["default"]["CONN_MAX_AGE"] = 0
+# On Vercel every concurrent request may run in its own serverless instance, and frozen
+# instances keep their persistent connection open. A traffic burst then exhausts the
+# Supabase pooler clients and every query fails with 500 until those connections time out.
+# Close the connection at the end of each request there; the pooler does the reuse.
+if os.environ.get("VERCEL"):
     DATABASES["default"]["CONN_MAX_AGE"] = 0
 DATABASES["default"]["TEST"] = {"NAME": "appliety_test"}
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"

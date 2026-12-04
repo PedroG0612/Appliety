@@ -48,6 +48,15 @@ Por que *Session pooler*: o Django mantém conexões persistentes (`DATABASE_CON
 o que é compatível com o modo sessão (o *Transaction pooler*, porta 6543, não suporta bem *prepared statements* e locks longos).
 A conexão direta (IPv6) também funciona se sua rede tiver IPv6.
 
+**Em produção na Vercel, use o *Transaction pooler* (porta 6543).** Cada requisição simultânea pode
+rodar em uma instância serverless própria, e o *Session pooler* reserva uma conexão por cliente até
+ela ser fechada: um pico de acessos esgota o limite de clientes e a API passa a responder 500
+(`MaxClientsInSessionMode`) por vários minutos. No modo transação a conexão é liberada ao fim de cada
+transação. As configurações já se ajustam sozinhas à porta 6543 (sem *prepared statements* nem
+cursores do lado do servidor), e todo `SELECT FOR UPDATE` do projeto roda dentro de
+`transaction.atomic`, o que funciona normalmente nesse modo. Na Vercel, o `settings.py` também
+desliga as conexões persistentes (`CONN_MAX_AGE = 0`).
+
 ### 3. Rodar a configuração
 
 ```powershell
