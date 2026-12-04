@@ -15,7 +15,6 @@ from datetime import timedelta
 from urllib.parse import urlencode
 
 import requests
-from cryptography.fernet import Fernet, InvalidToken
 from django.conf import settings
 from django.utils import timezone
 
@@ -46,7 +45,10 @@ def is_configured() -> bool:
 
 
 # -- token encryption --------------------------------------------------------------------
-def _fernet() -> Fernet:
+def _fernet():
+    # Imported here so a missing package can only break LinkedIn, never the whole API.
+    from cryptography.fernet import Fernet
+
     # Key derived from SECRET_KEY: rotating SECRET_KEY just means users reconnect LinkedIn.
     digest = hashlib.sha256(f"appliety-linkedin-token:{settings.SECRET_KEY}".encode()).digest()
     return Fernet(base64.urlsafe_b64encode(digest))
@@ -57,6 +59,8 @@ def encrypt_token(token: str) -> str:
 
 
 def decrypt_token(value: str) -> str | None:
+    from cryptography.fernet import InvalidToken
+
     try:
         return _fernet().decrypt(value.encode()).decode()
     except InvalidToken:

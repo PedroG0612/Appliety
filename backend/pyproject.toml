@@ -30,5 +30,6 @@ dependencies = [
     "tokenizers==0.22.2",
     "huggingface-hub==0.36.2",
     "reportlab==4.4.4",
-    "openpyxl==3.1.5"
+    "openpyxl==3.1.5",
+    "cryptography>=44"
 ]
