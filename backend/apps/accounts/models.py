@@ -100,3 +100,23 @@ class AccountToken(models.Model):
     @property
     def is_valid(self) -> bool:
         return self.used_at is None and self.expires_at > timezone.now()
+
+
+class LinkedInAccount(models.Model):
+    """A member's LinkedIn connection, used to publish feed posts on LinkedIn too.
+
+    The access token is stored encrypted (see apps.accounts.linkedin) and is never
+    returned by the API. LinkedIn tokens last 60 days; after that the user reconnects.
+    """
+
+    user = models.OneToOneField(User, on_delete=models.CASCADE, related_name="linkedin_account")
+    member_id = models.CharField(max_length=64)
+    name = models.CharField(max_length=150, blank=True)
+    access_token_encrypted = models.TextField()
+    expires_at = models.DateTimeField()
+    connected_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    @property
+    def is_expired(self) -> bool:
+        return self.expires_at <= timezone.now()

@@ -1,4 +1,9 @@
+import secrets
+from urllib.parse import urlencode
+
+from django.conf import settings
 from django.contrib.auth import authenticate, login, logout
+from django.http import HttpResponseRedirect
 from django.middleware.csrf import get_token
 from django.views.decorators.csrf import ensure_csrf_cookie
 from rest_framework import serializers, status
@@ -10,8 +15,8 @@ from apps.core.choices import BR_STATES
 from apps.core.storage import public_url
 from apps.core.throttles import scoped
 
-from . import services
-from .models import User
+from . import linkedin, services
+from .models import LinkedInAccount, User
 
 
 def serialize_me(user: User) -> dict:
@@ -164,3 +169,46 @@ def delete_account(request):
     services.delete_account(request.user, str(request.data.get("password", "")))
     logout(request)
     return Response(status=204)
+
+
+# -- LinkedIn ----------------------------------------------------------------------------
+@api_view(["GET"])
+def linkedin_status(request):
+    return Response(linkedin.status_payload(request.user))
+
+
+@api_view(["POST"])
+def linkedin_connect(request):
+    """Returns the LinkedIn consent URL; the browser goes there and comes back to the callback."""
+    if not linkedin.is_configured():
+        return Response({"detail": "A integração com o LinkedIn não está disponível."}, status=503)
+    return Response({"url": linkedin.authorization_url(request)})
+
+
+@api_view(["DELETE"])
+def linkedin_disconnect(request):
+    LinkedInAccount.objects.filter(user=request.user).delete()
+    return Response(status=204)
+
+
+def _back_to_settings(result: str) -> HttpResponseRedirect:
+    return HttpResponseRedirect(f"{settings.FRONTEND_URL}/configuracoes?{urlencode({'linkedin': result})}")
+
+
+def linkedin_callback(request):
+    """LinkedIn redirects the browser here (plain Django view: it answers with a redirect, not JSON)."""
+    expected = linkedin.pop_state(request)
+    if not request.user.is_authenticated or not expected:
+        return _back_to_settings("error")
+    if not secrets.compare_digest(str(request.GET.get("state", "")), expected):
+        return _back_to_settings("error")
+    if request.GET.get("error"):
+        return _back_to_settings("cancelled")
+    code = request.GET.get("code")
+    if not code:
+        return _back_to_settings("error")
+    try:
+        linkedin.connect(request, code)
+    except linkedin.LinkedInError:
+        return _back_to_settings("error")
+    return _back_to_settings("connected")

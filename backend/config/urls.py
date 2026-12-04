@@ -31,6 +31,11 @@ api = [
     path("auth/password-reset/confirm/", auth.password_reset_confirm),
     path("auth/change-password/", auth.change_password),
     path("auth/delete-account/", auth.delete_account),
+    # LinkedIn (share feed posts)
+    path("linkedin/", auth.linkedin_status),
+    path("linkedin/connect/", auth.linkedin_connect),
+    path("linkedin/disconnect/", auth.linkedin_disconnect),
+    path("linkedin/callback/", auth.linkedin_callback),
     # candidate profiles
     path("profiles/me/", profiles.my_profile),
     path("profiles/me/skills/", profiles.replace_skills),

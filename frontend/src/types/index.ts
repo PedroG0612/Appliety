@@ -311,6 +311,20 @@ export interface Post {
   created_at: string
   updated_at: string
   is_mine: boolean
+  /** Only on the response to creating a post with "share on LinkedIn" ticked. */
+  linkedin?: LinkedInShareResult
+}
+export interface LinkedInShareResult {
+  status: 'shared' | 'failed' | 'not_connected' | 'expired'
+  detail: string
+}
+export interface LinkedInStatus {
+  /** False when the server has no LinkedIn app configured: hide the feature. */
+  available: boolean
+  connected: boolean
+  expired: boolean
+  name: string
+  expires_at: string | null
 }
 export interface Comment {
   id: number

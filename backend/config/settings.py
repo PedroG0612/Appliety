@@ -182,6 +182,12 @@ BRASILAPI_BASE_URL = env.get("BRASILAPI_BASE_URL").rstrip("/")
 BRASILAPI_TIMEOUT_SECONDS = env.get_int("BRASILAPI_TIMEOUT_SECONDS", 10)
 BRASILAPI_CACHE_HOURS = env.get_int("BRASILAPI_CACHE_HOURS", 24)
 
+# --- LinkedIn (optional: without the client id/secret the feature is hidden) ----------
+LINKEDIN_CLIENT_ID = env.get("LINKEDIN_CLIENT_ID", "")
+LINKEDIN_CLIENT_SECRET = env.get("LINKEDIN_CLIENT_SECRET", "")
+# Must match a Redirect URL registered on the LinkedIn app. Default: <this host>/api/linkedin/callback/
+LINKEDIN_REDIRECT_URI = env.get("LINKEDIN_REDIRECT_URI", "")
+
 # --- Matching ---------------------------------------------------------------
 MATCHING_EMBEDDING_MODEL = env.get("MATCHING_EMBEDDING_MODEL")
 MATCHING_USE_PGVECTOR = env.get_bool("MATCHING_USE_PGVECTOR")

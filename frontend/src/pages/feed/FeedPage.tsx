@@ -6,11 +6,11 @@ import { useAuth } from '@/auth/AuthContext'
 import { PostCard } from '@/components/feed/PostCard'
 import { ApplyModal, jobMeta } from '@/components/jobs/JobComponents'
 import { MatchScore } from '@/components/match/Match'
-import { Alert, Avatar, Badge, Button, ButtonLink, EmptyState, ErrorState, Skeleton } from '@/components/ui'
+import { Alert, Avatar, Badge, Button, ButtonLink, Checkbox, EmptyState, ErrorState, Skeleton } from '@/components/ui'
 import { useToast } from '@/components/ui/toast'
 import { api } from '@/lib/api'
 import { VERIFICATION_STATUS } from '@/lib/options'
-import { useMyCandidateProfile } from '@/lib/hooks'
+import { LINKEDIN_KEY, useLinkedInStatus, useMyCandidateProfile } from '@/lib/hooks'
 import type { CursorPage, JobListItem, Me, Post } from '@/types'
 
 // -- left column ----------------------------------------------------------------------
@@ -95,6 +95,9 @@ function Composer({ user }: { user: Me }) {
   const [text, setText] = useState('')
   const [image, setImage] = useState<File | null>(null)
   const [preview, setPreview] = useState<string | null>(null)
+  const [shareLinkedIn, setShareLinkedIn] = useState(false)
+  const linkedin = useLinkedInStatus()
+  const canShareLinkedIn = Boolean(linkedin.data?.connected && !linkedin.data.expired)
   const fileRef = useRef<HTMLInputElement>(null)
   const qc = useQueryClient()
   const toast = useToast()
@@ -109,6 +112,7 @@ function Composer({ user }: { user: Me }) {
       const form = new FormData()
       form.append('content', text)
       if (image) form.append('image', image)
+      if (shareLinkedIn && canShareLinkedIn) form.append('share_linkedin', 'true')
       return api.post<Post>('/posts/', form)
     },
     onSuccess: (post) => {
@@ -116,7 +120,14 @@ function Composer({ user }: { user: Me }) {
         data && { ...data, pages: data.pages.map((p, i) => (i === 0 ? { ...p, results: [post, ...p.results] } : p)) })
       setText('')
       setImage(null)
-      toast.show('Publicação criada.')
+      setShareLinkedIn(false)
+      const shared = post.linkedin
+      if (!shared) toast.show('Publicação criada.')
+      else if (shared.status === 'shared') toast.show('Publicado no Appliety e no LinkedIn.')
+      else {
+        toast.show(`Publicação criada no Appliety. ${shared.detail}`, 'error')
+        if (shared.status !== 'failed') qc.invalidateQueries({ queryKey: LINKEDIN_KEY })
+      }
     },
     onError: (e) => toast.show((e as Error).message, 'error'),
   })
@@ -135,6 +146,20 @@ function Composer({ user }: { user: Me }) {
           <img src={preview} alt="Pré-visualização" className="max-h-72 rounded-[12px] border border-line object-contain" />
           <button type="button" onClick={() => setImage(null)} aria-label="Remover imagem" className="absolute right-2 top-2 rounded-full bg-[#050b18]/70 p-1 text-white"><X className="size-4" /></button>
         </div>
+      )}
+      {canShareLinkedIn && (
+        <div className="mt-3 pl-14">
+          <Checkbox label="Também publicar no LinkedIn" checked={shareLinkedIn} disabled={disabled}
+            onChange={(e) => setShareLinkedIn(e.target.checked)}
+            description={shareLinkedIn && image ? 'Apenas o texto é publicado no LinkedIn; a imagem fica só no Appliety.' : undefined} />
+        </div>
+      )}
+      {linkedin.data?.available && !canShareLinkedIn && (
+        <p className="mt-2 pl-14 text-[13px] text-muted">
+          <Link to="/configuracoes" className="text-brand hover:underline">
+            {linkedin.data.connected ? 'Reconecte seu LinkedIn' : 'Conecte seu LinkedIn'}
+          </Link> para publicar lá também.
+        </p>
       )}
       <div className="mt-3 flex items-center justify-between pl-14">
         <input ref={fileRef} type="file" accept="image/jpeg,image/png,image/webp" className="hidden" onChange={(e) => setImage(e.target.files?.[0] ?? null)} />

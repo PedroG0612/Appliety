@@ -1,10 +1,12 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query'
-import { useState, type FormEvent } from 'react'
-import { Link } from 'react-router-dom'
+import { useEffect, useState, type FormEvent } from 'react'
+import { Link, useSearchParams } from 'react-router-dom'
 import { resetClientState, useAuth } from '@/auth/AuthContext'
 import { Alert, Badge, Button, Card, Input, Modal } from '@/components/ui'
 import { useToast } from '@/components/ui/toast'
 import { api, ApiError } from '@/lib/api'
+import { formatDate } from '@/lib/format'
+import { LINKEDIN_KEY, useLinkedInStatus } from '@/lib/hooks'
 
 export default function SettingsPage() {
   const { user } = useAuth()
@@ -52,6 +54,8 @@ export default function SettingsPage() {
         )}
       </Card>
 
+      <LinkedInCard />
+
       <Card className="p-6">
         <h2 className="text-lg font-bold text-ink">Alterar senha</h2>
         <form onSubmit={submit} className="mt-4 flex flex-col gap-4" noValidate>
@@ -86,5 +90,63 @@ export default function SettingsPage() {
         </div>
       </Modal>
     </div>
+  )
+}
+
+const LINKEDIN_RETURN_MESSAGES: Record<string, [string, 'success' | 'error']> = {
+  connected: ['LinkedIn conectado. Agora você pode publicar lá também pelo feed.', 'success'],
+  cancelled: ['Conexão com o LinkedIn cancelada.', 'error'],
+  error: ['Não foi possível conectar o LinkedIn. Tente novamente.', 'error'],
+}
+
+function LinkedInCard() {
+  const status = useLinkedInStatus()
+  const qc = useQueryClient()
+  const toast = useToast()
+  const [params, setParams] = useSearchParams()
+  const result = params.get('linkedin')
+
+  // Back from LinkedIn's consent page: show the outcome once, then clean the URL.
+  useEffect(() => {
+    if (!result) return
+    const message = LINKEDIN_RETURN_MESSAGES[result]
+    if (message) toast.show(...message)
+    qc.invalidateQueries({ queryKey: LINKEDIN_KEY })
+    setParams((p) => { p.delete('linkedin'); return p }, { replace: true })
+  }, [result, toast, qc, setParams])
+
+  const connect = useMutation({
+    mutationFn: () => api.post<{ url: string }>('/linkedin/connect/'),
+    onSuccess: ({ url }) => { window.location.href = url },
+    onError: (e) => toast.show((e as Error).message, 'error'),
+  })
+  const disconnect = useMutation({
+    mutationFn: () => api.delete('/linkedin/disconnect/'),
+    onSuccess: () => { qc.invalidateQueries({ queryKey: LINKEDIN_KEY }); toast.show('LinkedIn desconectado.') },
+    onError: (e) => toast.show((e as Error).message, 'error'),
+  })
+
+  const data = status.data
+  if (!data?.available) return null
+  return (
+    <Card className="p-6">
+      <h2 className="text-lg font-bold text-ink">LinkedIn</h2>
+      <p className="mt-1 text-sm text-ink-soft">
+        Conecte sua conta para também publicar no LinkedIn o que você compartilha no feed. Só publicamos quando você marcar essa opção ao criar um post.
+      </p>
+      <div className="mt-4 flex flex-wrap items-center gap-3">
+        {data.connected && !data.expired && <>
+          <Badge tone="success">Conectado{data.name ? ` como ${data.name}` : ''}</Badge>
+          {data.expires_at && <span className="text-[13px] text-muted">Válido até {formatDate(data.expires_at)}</span>}
+        </>}
+        {data.connected && data.expired && <Badge tone="warning">Conexão expirada</Badge>}
+        {(!data.connected || data.expired) && (
+          <Button loading={connect.isPending} onClick={() => connect.mutate()}>{data.connected ? 'Conectar novamente' : 'Conectar LinkedIn'}</Button>
+        )}
+        {data.connected && (
+          <Button variant="ghost" loading={disconnect.isPending} onClick={() => disconnect.mutate()}>Desconectar</Button>
+        )}
+      </div>
+    </Card>
   )
 }

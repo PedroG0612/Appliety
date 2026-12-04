@@ -9,6 +9,7 @@ from rest_framework.generics import ListAPIView
 from rest_framework.parsers import FormParser, JSONParser, MultiPartParser
 from rest_framework.response import Response
 
+from apps.accounts import linkedin
 from apps.core import storage
 from apps.core.exceptions import ServiceError
 from apps.core.pagination import FeedCursorPagination
@@ -56,7 +57,15 @@ def create_post(request):
     image = request.FILES.get("image")
     path = storage.store_public_image(image, "post", request.user.id).path if image else ""
     post = Post.objects.create(author=request.user, content=s.validated_data["content"].strip(), image_path=path)
-    return Response(PostSerializer(posts_queryset(request.user).get(pk=post.pk), context={"request": request}).data, status=201)
+    data = PostSerializer(posts_queryset(request.user).get(pk=post.pk), context={"request": request}).data
+    if _truthy(request.data.get("share_linkedin")):
+        # Text only. A LinkedIn failure never undoes the Appliety post; the result tells the UI what happened.
+        data["linkedin"] = linkedin.share_text(request.user, post.content).as_dict()
+    return Response(data, status=201)
+
+
+def _truthy(value) -> bool:
+    return str(value).lower() in {"1", "true", "yes", "on"}
 
 
 @api_view(["PATCH", "DELETE"])
